@@ -1,128 +1,67 @@
 <!DOCTYPE html>
 <html lang="ja">
 <head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-  <meta name="robots" content="noindex, nofollow, noarchive">
-  <title>SALTY NOODLE SHOT TRICK | 丸新ラーメン ロシアンルーレット</title>
-  <!-- SVGデータURIによるラーメンどんぶりfavicon -->
-  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Ccircle cx='32' cy='32' r='30' fill='%23b91c1c'/%3E%3Cpath d='M10 30 h44 c0 15 -9 24 -22 24 s-22 -9 -22 -24 z' fill='%231f2937' stroke='%23fef08a' stroke-width='2'/%3E%3Cellipse cx='32' cy='30' rx='21' ry='6' fill='%23d97706'/%3E%3Cpath d='M18 30 q7 -6 14 0 t14 0' stroke='%23fde68a' stroke-width='2.5' fill='none'/%3E%3Cpath d='M22 22 l24 -12' stroke='%23991b1b' stroke-width='3' stroke-linecap='round'/%3E%3C/svg%3E">
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <meta name="robots" content="noindex, nofollow, noarchive" />
+  <title>SALTY NOODLE SHOT TRICK - 丸新ラーメン 血圧限界ロシアンルーレット</title>
+  <!-- SVG Favicon -->
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%23b91c1c'/%3E%3Cpath d='M12 30h40c0 12-9 20-20 20S12 42 12 30z' fill='%23fef3c7' stroke='%2318181b' stroke-width='3'/%3E%3Cpath d='M16 30h32c0 3-4 5-16 5s-16-2-16-5z' fill='%23d97706'/%3E%3Cpath d='M22 14c-2 4 2 6 0 10M32 12c-2 4 2 6 0 10M42 14c-2 4 2 6 0 10' stroke='%23fff' stroke-width='3' stroke-linecap='round' fill='none'/%3E%3C/svg%3E" />
   <!-- Tailwind CSS -->
   <script src="https://cdn.tailwindcss.com"></script>
-  <!-- PeerJS -->
+  <!-- PeerJS (WebRTC P2P) -->
   <script src="https://unpkg.com/peerjs@1.5.4/dist/peerjs.min.js"></script>
-  <!-- Google Fonts (サンセリフ系・ゴシック体) -->
-  <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+JP:wght@400;600;700;900&display=swap" rel="stylesheet">
   <style>
     :root {
-      --bg-wood-dark: #2a1810;
-      --bg-wood-mid: #3d2317;
-      --bg-wood-light: #523020;
-      --ramen-red: #c81e1e;
-      --ramen-red-dark: #8b1212;
-      --ramen-gold: #f59e0b;
-      --ramen-cream: #fef3c7;
+      color-scheme: dark;
     }
-
-    * {
-      box-sizing: border-box;
-      -webkit-tap-highlight-color: transparent;
-    }
-
     body {
-      font-family: 'Noto Sans JP', -apple-system, BlinkMacSystemFont, 'Hiragino Kaku Gothic ProN', 'Yu Gothic', sans-serif;
-      background-color: #16100d;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "Hiragino Kaku Gothic ProN", "Hiragino Sans", "BIZ UDPGothic", Meiryo, sans-serif;
+      background-color: #120d0b;
       background-image:
-        repeating-linear-gradient(
-          90deg,
-          rgba(255, 255, 255, 0.015) 0px,
-          rgba(255, 255, 255, 0.015) 1px,
-          transparent 1px,
-          transparent 48px
-        ),
-        radial-gradient(circle at 50% 0%, #3a1f16 0%, #16100d 75%);
-      color: #f8fafc;
+        radial-gradient(circle at 20% 0%, rgba(185, 28, 28, 0.25), transparent 45%),
+        radial-gradient(circle at 80% 100%, rgba(217, 119, 6, 0.16), transparent 45%),
+        repeating-linear-gradient(90deg, rgba(255,255,255,0.015) 0px, rgba(255,255,255,0.015) 2px, transparent 2px, transparent 14px);
+      color: #f4f4f5;
       min-height: 100vh;
-      margin: 0;
-      overflow-x: hidden;
     }
-
-    /* 木目テーブル風サーフェス */
-    .table-surface {
-      background:
-        repeating-linear-gradient(
-          0deg,
-          rgba(0,0,0,0.08) 0px,
-          rgba(0,0,0,0.08) 2px,
-          transparent 2px,
-          transparent 18px
-        ),
-        linear-gradient(180deg, #5c3422 0%, #3f2216 100%);
-      border: 4px solid #2b160d;
-      box-shadow: inset 0 2px 16px rgba(0,0,0,0.5), 0 10px 30px rgba(0,0,0,0.6);
+    .wood-panel {
+      background: linear-gradient(180deg, rgba(38, 24, 18, 0.96), rgba(24, 15, 11, 0.98));
+      border: 1px solid rgba(251, 191, 36, 0.22);
+      box-shadow: 0 12px 32px rgba(0, 0, 0, 0.55);
     }
-
-    /* 暖簾（のれん）アクセント */
-    .noren-bar {
-      background: linear-gradient(180deg, #b91c1c 0%, #7f1d1d 100%);
-      border-bottom: 3px solid #f59e0b;
-      box-shadow: 0 4px 12px rgba(0,0,0,0.5);
+    .bowl-card {
+      transition: transform 0.18s ease, box-shadow 0.18s ease, border-color 0.18s ease;
     }
-
-    /* カード共通 */
-    .panel {
-      background: rgba(24, 18, 16, 0.92);
-      border: 1px solid rgba(245, 158, 11, 0.25);
-      box-shadow: 0 8px 24px rgba(0,0,0,0.45);
+    .bowl-card:hover:not(:disabled) {
+      transform: translateY(-4px);
     }
-
-    /* カスタムスクロールバー */
-    ::-webkit-scrollbar {
-      width: 6px;
-      height: 6px;
-    }
-    ::-webkit-scrollbar-track {
-      background: #1a120e;
-    }
-    ::-webkit-scrollbar-thumb {
-      background: #7f1d1d;
-      border-radius: 9999px;
-    }
-
-    /* どんぶりアニメーション */
-    @keyframes bowlFloat {
-      0%, 100% { transform: translateY(0); }
-      50% { transform: translateY(-4px); }
-    }
-    @keyframes bowlWobble {
-      0% { transform: rotate(0deg) scale(1); }
-      25% { transform: rotate(-3deg) scale(1.04); }
-      50% { transform: rotate(3deg) scale(1.04); }
-      75% { transform: rotate(-2deg) scale(1.02); }
-      100% { transform: rotate(0deg) scale(1); }
-    }
-    @keyframes dangerFlash {
-      0%, 100% { box-shadow: inset 0 0 0 0 rgba(220, 38, 38, 0); }
-      50% { box-shadow: inset 0 0 60px 15px rgba(220, 38, 38, 0.45); }
+    .bowl-card:active:not(:disabled) {
+      transform: scale(0.96);
     }
     @keyframes popIn {
-      0% { opacity: 0; transform: scale(0.92) translateY(8px); }
-      100% { opacity: 1; transform: scale(1) translateY(0); }
+      0% { transform: scale(0.86); opacity: 0; }
+      70% { transform: scale(1.03); opacity: 1; }
+      100% { transform: scale(1); opacity: 1; }
     }
-
-    .bowl-selectable:hover:not(:disabled) {
-      animation: bowlWobble 0.45s ease-in-out;
-      filter: drop-shadow(0 0 12px rgba(245, 158, 11, 0.65));
+    .animate-pop-in {
+      animation: popIn 0.28s cubic-bezier(0.22, 1, 0.36, 1) forwards;
     }
-    .danger-screen {
-      animation: dangerFlash 0.65s ease-in-out 2;
+    @keyframes slurpShake {
+      0%, 100% { transform: translateY(0) rotate(0deg); }
+      25% { transform: translateY(-3px) rotate(-1.5deg); }
+      75% { transform: translateY(2px) rotate(1.5deg); }
     }
-    .pop-in {
-      animation: popIn 0.25s ease-out forwards;
+    .animate-slurp {
+      animation: slurpShake 0.45s ease-in-out infinite;
     }
-
+    /* スマホ横画面でのコンパクト調整 */
+    @media (orientation: landscape) and (max-height: 540px) {
+      header { padding-top: 0.35rem !important; padding-bottom: 0.35rem !important; }
+      main { padding-top: 0.4rem !important; padding-bottom: 0.4rem !important; }
+      .wood-panel { padding: 0.65rem !important; }
+      #game-players-bar { gap: 0.35rem !important; }
+    }
     @media (prefers-reduced-motion: reduce) {
       *, *::before, *::after {
         animation-duration: 0.01ms !important;
@@ -130,445 +69,303 @@
         transition-duration: 0.01ms !important;
       }
     }
-
-    /* 音量スライダー */
-    input[type="range"].audio-slider {
-      accent-color: #f59e0b;
-    }
-
-    /* スマホ横画面（高さが低い画面）向けのコンパクト調整 */
-    @media (orientation: landscape) and (max-height: 540px) {
-      header .h-14 {
-        height: 2.75rem;
-      }
-      main {
-        padding-top: 0.5rem;
-        padding-bottom: 0.5rem;
-        gap: 0.5rem;
-      }
-      .table-surface {
-        padding: 0.65rem 0.75rem;
-        gap: 0.5rem;
-      }
-      #table-bowls-grid {
-        min-height: 110px;
-      }
-    }
   </style>
 </head>
 <body class="flex flex-col min-h-screen select-none">
 
-  <!-- 画面フラッシュオーバーレイ -->
-  <div id="flash-overlay" class="fixed inset-0 pointer-events-none z-50 transition-opacity duration-200"></div>
-
-  <!-- ヘッダー（暖簾スタイル） -->
-  <header class="noren-bar sticky top-0 z-30 w-full">
-    <div class="max-w-6xl mx-auto px-3 sm:px-4 h-14 flex items-center justify-between gap-2">
-      <!-- タイトルロゴ -->
+  <!-- ヘッダー -->
+  <header class="sticky top-0 z-30 bg-zinc-950/90 backdrop-blur border-b border-red-900/50 px-3 py-2">
+    <div class="max-w-5xl mx-auto flex items-center justify-between gap-2">
       <div class="flex items-center gap-2 min-w-0">
-        <div class="w-9 h-9 rounded-full bg-zinc-950 border-2 border-amber-400 flex items-center justify-center shrink-0">
-          <svg class="w-6 h-6" viewBox="0 0 64 64" fill="none" aria-hidden="true">
-            <path d="M10 30 h44 c0 15 -9 24 -22 24 s-22 -9 -22 -24 z" fill="#1f2937" stroke="#fef08a" stroke-width="2.5"/>
-            <ellipse cx="32" cy="30" rx="21" ry="6" fill="#d97706"/>
-            <path d="M18 30 q7 -6 14 0 t14 0" stroke="#fde68a" stroke-width="2.5" fill="none"/>
-            <path d="M26 21 l22 -11" stroke="#ef4444" stroke-width="3" stroke-linecap="round"/>
+        <div class="w-8 h-8 rounded-lg bg-red-700 border border-amber-300/60 flex items-center justify-center shrink-0 shadow">
+          <svg viewBox="0 0 32 32" class="w-6 h-6" aria-hidden="true">
+            <path d="M5 15h22c0 7-5 11-11 11S5 22 5 15z" fill="#fef3c7" stroke="#18181b" stroke-width="2"/>
+            <path d="M8 15h16c0 2-3 3-8 3s-8-1-8-3z" fill="#d97706"/>
+            <path d="M11 7c-1 2 1 3 0 5M16 6c-1 2 1 3 0 5M21 7c-1 2 1 3 0 5" stroke="#fff" stroke-width="2" stroke-linecap="round" fill="none"/>
           </svg>
         </div>
-        <div class="truncate">
-          <div class="text-sm sm:text-base font-black tracking-wide text-amber-100 leading-tight truncate">SALTY NOODLE SHOT TRICK</div>
-          <div class="text-[10px] sm:text-xs text-amber-300/90 font-semibold leading-tight">丸新ラーメン 血圧限界ロシアンルーレット</div>
+        <div class="min-w-0">
+          <h1 class="text-sm sm:text-base font-black tracking-tight text-amber-200 truncate">SALTY NOODLE SHOT TRICK</h1>
+          <div class="text-[10px] text-red-400 font-bold leading-none">丸新ラーメン 血圧限界ロシアンルーレット</div>
         </div>
       </div>
 
-      <!-- 右上コントロール -->
-      <div class="flex items-center gap-1.5 sm:gap-2 shrink-0">
-        <!-- 接続ステータスバッジ -->
-        <div id="conn-badge" class="hidden sm:flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-black/40 border border-amber-500/30 text-xs font-semibold text-amber-100">
-          <span id="conn-dot" class="w-2 h-2 rounded-full bg-zinc-400"></span>
-          <span id="conn-text">オフライン</span>
-        </div>
-
-        <!-- 遊び方ボタン -->
-        <button id="btn-help" type="button" class="h-9 px-2.5 sm:px-3 rounded-lg bg-zinc-900/80 hover:bg-zinc-800 border border-amber-400/50 text-amber-100 text-xs font-bold flex items-center gap-1.5 transition active:scale-95">
-          <svg class="w-4 h-4 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="M9.09 9a3 3 0 0 1 5.83 1c0 2-3 3-3 3"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg>
-          <span>遊び方</span>
+      <div class="flex items-center gap-1.5 shrink-0">
+        <button id="btn-open-profile" type="button" class="px-2.5 py-1.5 rounded-lg bg-zinc-900 hover:bg-zinc-800 border border-zinc-700 text-xs font-bold flex items-center gap-1.5">
+          <span id="header-id-icon"></span>
+          <span id="header-player-name" class="max-w-[80px] sm:max-w-[110px] truncate">客</span>
         </button>
-
-        <!-- 音声設定ボタン -->
-        <button id="btn-audio" type="button" class="h-9 px-2.5 sm:px-3 rounded-lg bg-zinc-900/80 hover:bg-zinc-800 border border-amber-400/50 text-amber-100 text-xs font-bold flex items-center gap-1.5 transition active:scale-95" title="音量設定">
-          <svg id="icon-audio-on" class="w-4 h-4 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/><path d="M15.54 8.46a5 5 0 0 1 0 7.07"/><path d="M19.07 4.93a10 10 0 0 1 0 14.14"/></svg>
-          <span class="hidden sm:inline">音</span>
-        </button>
-
-        <!-- プロフィール編集ボタン -->
-        <button id="btn-profile" type="button" class="h-9 px-2.5 sm:px-3 rounded-lg bg-amber-500 hover:bg-amber-400 text-zinc-950 text-xs font-black flex items-center gap-1.5 transition active:scale-95">
-          <span id="header-player-badge" class="w-4 h-4 flex items-center justify-center"></span>
-          <span class="hidden sm:inline">名前/色</span>
-        </button>
+        <button id="btn-open-howto" type="button" class="px-2.5 py-1.5 rounded-lg bg-zinc-900 hover:bg-zinc-800 border border-zinc-700 text-xs font-bold text-amber-200" aria-label="遊び方">遊び方</button>
+        <button id="btn-toggle-se" type="button" class="px-2 py-1.5 rounded-lg bg-zinc-900 hover:bg-zinc-800 border border-zinc-700 text-[11px] font-bold" aria-label="SE切り替え">SE:ON</button>
+        <button id="btn-toggle-bgm" type="button" class="px-2 py-1.5 rounded-lg bg-zinc-900 hover:bg-zinc-800 border border-zinc-700 text-[11px] font-bold" aria-label="BGM切り替え">BGM:OFF</button>
       </div>
     </div>
   </header>
 
-  <!-- トースト通知エリア（alert代替） -->
-  <div id="toast-container" class="fixed top-16 left-1/2 -translate-x-1/2 z-50 flex flex-col gap-2 w-[92vw] max-w-md pointer-events-none"></div>
+  <!-- トースト通知 -->
+  <div id="toast-container" class="fixed top-14 left-1/2 -translate-x-1/2 z-50 flex flex-col items-center gap-2 pointer-events-none w-[92%] max-w-md"></div>
 
   <!-- メインコンテンツ -->
-  <main class="flex-1 w-full max-w-6xl mx-auto px-3 sm:px-4 py-4 sm:py-5 flex flex-col gap-4">
+  <main class="flex-1 w-full max-w-5xl mx-auto px-3 py-4 flex flex-col gap-4">
 
-    <!-- ==================== 1. タイトル・入室画面 ==================== -->
-    <section id="view-title" class="flex flex-col gap-4 pop-in">
-      <div class="panel rounded-2xl p-5 sm:p-8 text-center relative overflow-hidden">
-        <div class="absolute inset-0 opacity-10 pointer-events-none" style="background: radial-gradient(circle at 50% 20%, #f59e0b, transparent 70%);"></div>
-        <div class="relative z-10 flex flex-col items-center gap-3">
-          <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-red-950/90 border border-red-500/50 text-red-200 text-xs font-bold">
-            <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M12 2L2 7l10 5 10-5-10-5z"/><path d="M2 17l10 5 10-5"/><path d="M2 12l10 5 10-5"/></svg>
-            宮崎県都城市・丸新ラーメン モチーフ
-          </div>
-          <h1 class="text-2xl sm:text-4xl font-black text-amber-100 tracking-tight leading-tight">
-            SALTY NOODLE SHOT TRICK
-          </h1>
-          <p class="text-xs sm:text-sm text-zinc-300 max-w-xl leading-relaxed">
-            全員で注文したラーメンをシャッフルして食べ合う、最大4人のロシアンルーレット対戦。<br class="hidden sm:inline">
-            味の濃さは秘密、でも<strong class="text-amber-300">どんぶりの大きさ（小・中・大）</strong>は丸見え。血圧上限180を超えたら即退場！
-          </p>
-
-          <!-- 自分のプロフィール簡易確認 -->
-          <div class="mt-2 flex flex-wrap items-center justify-center gap-3 bg-black/40 border border-white/10 rounded-xl px-4 py-2.5">
-            <span class="text-xs text-zinc-400 font-semibold">あなたの表示：</span>
-            <div class="flex items-center gap-2">
-              <span id="title-my-icon" class="w-6 h-6 flex items-center justify-center"></span>
-              <span id="title-my-name" class="text-sm font-bold text-white">プレイヤー</span>
-            </div>
-            <button type="button" onclick="openProfileModal()" class="text-xs font-bold text-amber-400 hover:text-amber-300 underline underline-offset-2 ml-1">変更</button>
-          </div>
+    <!-- 1. トップ画面 -->
+    <section id="view-top" class="flex-1 flex flex-col items-center justify-center py-4">
+      <div class="wood-panel rounded-2xl p-6 sm:p-8 w-full max-w-lg flex flex-col items-center text-center gap-5">
+        <div class="px-3 py-1 rounded-full bg-red-900/70 border border-red-500/50 text-[11px] font-black text-amber-200 tracking-wider">
+          最大4人オンライン / CPU対戦対応
         </div>
-      </div>
 
-      <!-- 部屋作成 / 参加グリッド -->
-      <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
-        <!-- ルームを作成（ホスト） -->
-        <div class="panel rounded-2xl p-5 flex flex-col justify-between gap-4">
-          <div class="flex flex-col gap-1.5">
-            <div class="flex items-center gap-2 text-amber-300 font-black text-base">
-              <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><rect x="3" y="3" width="18" height="18" rx="3"/><line x1="12" y1="8" x2="12" y2="16"/><line x1="8" y1="12" x2="16" y2="12"/></svg>
-              新しくテーブルを作る（ホスト）
-            </div>
-            <p class="text-xs text-zinc-400 leading-relaxed">
-              友達を招待するルームを作成します。CPUボットを追加して1人ですぐ遊ぶこともできます。
-            </p>
+        <div class="flex flex-col items-center gap-2">
+          <svg viewBox="0 0 120 84" class="w-28 h-20 drop-shadow-lg" aria-hidden="true">
+            <path d="M16 40h88c0 24-20 36-44 36S16 64 16 40z" fill="#dc2626" stroke="#18181b" stroke-width="4"/>
+            <path d="M22 40h76c0 5-12 9-38 9s-38-4-38-9z" fill="#f59e0b" stroke="#18181b" stroke-width="2"/>
+            <path d="M32 41c8 5 18 5 26 0 8 5 18 5 26 0" stroke="#fef08a" stroke-width="4" fill="none" stroke-linecap="round"/>
+            <circle cx="44" cy="39" r="5" fill="#fef3c7" stroke="#92400e" stroke-width="2"/>
+            <circle cx="76" cy="39" r="5" fill="#fde68a" stroke="#78350f" stroke-width="2"/>
+            <path d="M40 12c-5 8 5 12 0 20M60 8c-5 8 5 12 0 20M80 12c-5 8 5 12 0 20" stroke="#ffffff" stroke-width="4" stroke-linecap="round" fill="none" opacity="0.85"/>
+          </svg>
+          <h2 class="text-2xl sm:text-3xl font-black text-white tracking-tight">SALTY NOODLE<br/><span class="text-red-500">SHOT TRICK</span></h2>
+          <p class="text-xs sm:text-sm text-zinc-300 max-w-sm">
+            どんぶりのサイズ（公開）と味の濃さ（秘密）で騙し合い、<br/>血圧が上限を超えたら「塩分過多!!」で脱落。
+          </p>
+        </div>
+
+        <div class="w-full flex flex-col gap-3">
+          <div class="flex flex-col gap-1 text-left">
+            <label for="input-top-name" class="text-xs font-black text-amber-200">プレイヤー名（必須・最大12文字）</label>
+            <input id="input-top-name" type="text" maxlength="12" placeholder="例：丸新タロウ" class="w-full px-3 py-2.5 rounded-xl bg-zinc-900 border border-zinc-700 text-sm text-white placeholder-zinc-500 focus:outline-none focus:border-amber-400" />
           </div>
-          <button id="btn-create-room" type="button" class="w-full h-12 rounded-xl bg-gradient-to-b from-red-600 to-red-800 hover:from-red-500 hover:to-red-700 border border-amber-400/60 text-white font-black text-sm sm:text-base shadow-lg transition active:scale-[0.98] flex items-center justify-center gap-2">
-            <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M12 5v14M5 12h14"/></svg>
+
+          <button id="btn-create-room" type="button" class="w-full py-3.5 rounded-xl bg-red-600 hover:bg-red-500 active:scale-95 text-white font-black text-base shadow-lg border border-amber-300/40 transition">
             ルームを作成する
           </button>
-        </div>
 
-        <!-- ルームに参加（クライアント） -->
-        <div class="panel rounded-2xl p-5 flex flex-col justify-between gap-4">
-          <div class="flex flex-col gap-1.5">
-            <div class="flex items-center gap-2 text-amber-300 font-black text-base">
-              <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M15 3h4a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2h-4"/><polyline points="10 17 15 12 10 7"/><line x1="15" y1="12" x2="3" y2="12"/></svg>
-              ルームコードで参加
-            </div>
-            <p class="text-xs text-zinc-400 leading-relaxed">
-              ホストから共有されたルームコードを入力するか、招待URLを開いて参加します。
-            </p>
+          <div class="flex items-center gap-2 text-xs text-zinc-500">
+            <span class="flex-1 h-px bg-white/10"></span>
+            <span>またはコードで参加</span>
+            <span class="flex-1 h-px bg-white/10"></span>
           </div>
-          <div class="flex flex-col sm:flex-row gap-2">
-            <input id="input-room-code" type="text" maxlength="12" placeholder="例: ABCD12" autocomplete="off"
-              class="flex-1 h-12 px-4 rounded-xl bg-zinc-900 border border-zinc-700 focus:border-amber-400 focus:outline-none text-white font-mono font-bold text-base uppercase tracking-widest placeholder:tracking-normal placeholder:font-sans placeholder:text-zinc-500">
-            <button id="btn-join-room" type="button" class="h-12 px-6 rounded-xl bg-amber-500 hover:bg-amber-400 text-zinc-950 font-black text-sm shadow-lg transition active:scale-[0.98] shrink-0">
+
+          <div class="flex gap-2">
+            <input id="input-room-code" type="text" maxlength="10" placeholder="ルームコード入力" class="flex-1 px-3 py-2.5 rounded-xl bg-zinc-900 border border-zinc-700 text-sm font-mono uppercase text-white placeholder-zinc-500 focus:outline-none focus:border-amber-400" />
+            <button id="btn-join-room" type="button" class="px-5 py-2.5 rounded-xl bg-amber-500 hover:bg-amber-400 active:scale-95 text-zinc-950 font-black text-sm transition shrink-0">
               参加する
             </button>
           </div>
+          <div id="top-error-msg" class="text-xs text-red-400 font-bold hidden"></div>
         </div>
-      </div>
-
-      <!-- エラー表示ボックス -->
-      <div id="title-error" class="hidden rounded-xl bg-red-950/90 border border-red-500/70 px-4 py-3 text-sm text-red-200 font-semibold flex items-center gap-2">
-        <svg class="w-5 h-5 shrink-0 text-red-400" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg>
-        <span id="title-error-text"></span>
       </div>
     </section>
 
-    <!-- ==================== 2. ロビー画面 ==================== -->
-    <section id="view-lobby" class="hidden flex-col gap-4 pop-in">
-      <div class="panel rounded-2xl p-5 flex flex-col gap-4">
-        <div class="flex flex-wrap items-center justify-between gap-3 border-b border-white/10 pb-3">
-          <div class="flex flex-col gap-0.5">
-            <span class="text-[11px] font-bold text-zinc-400">ルームコード</span>
-            <div class="flex items-center gap-2">
-              <span id="lobby-room-code" class="font-mono text-2xl font-black text-amber-300 tracking-widest">------</span>
-              <button id="btn-copy-url" type="button" class="px-3 py-1 rounded-lg bg-zinc-800 hover:bg-zinc-700 border border-amber-400/40 text-amber-100 text-xs font-bold transition active:scale-95">
-                招待URLをコピー
-              </button>
-            </div>
+    <!-- 2. ロビー画面 -->
+    <section id="view-lobby" class="hidden flex-col gap-4">
+      <div class="wood-panel rounded-2xl p-4 sm:p-6 flex flex-col gap-4">
+        <div class="flex flex-wrap items-center justify-between gap-2 pb-3 border-b border-white/10">
+          <div>
+            <div class="text-[11px] text-amber-300 font-bold">ルームコード</div>
+            <div id="lobby-room-code" class="text-2xl font-mono font-black tracking-widest text-white">----</div>
           </div>
-          <button id="btn-leave-room" type="button" class="px-3.5 py-2 rounded-lg bg-zinc-900 hover:bg-zinc-800 border border-zinc-700 text-zinc-300 text-xs font-bold transition active:scale-95">
-            退室する
-          </button>
+          <div class="flex flex-wrap items-center gap-2">
+            <span id="lobby-mode-badge" class="px-2.5 py-1 rounded-full text-[11px] font-bold bg-emerald-900/70 text-emerald-200 border border-emerald-500/40">接続中</span>
+            <button id="btn-copy-invite" type="button" class="px-3 py-1.5 rounded-lg bg-amber-500 hover:bg-amber-400 text-zinc-950 text-xs font-black transition">
+              招待URLコピー
+            </button>
+            <button id="btn-leave-room" type="button" class="px-3 py-1.5 rounded-lg bg-zinc-800 hover:bg-zinc-700 text-zinc-200 text-xs font-bold transition">
+              退出
+            </button>
+          </div>
         </div>
 
         <div id="lobby-players-grid" class="grid grid-cols-1 sm:grid-cols-2 gap-3"></div>
 
+        <!-- ルーム設定：最大血圧（脱落ライン）選択 -->
+        <div class="bg-black/35 border border-white/10 rounded-xl p-3 flex flex-col gap-2">
+          <div class="flex items-center justify-between gap-2">
+            <span class="text-xs font-black text-amber-300">最大血圧（脱落ライン）</span>
+            <span id="lobby-max-bp-label" class="text-xs font-mono font-black text-red-400">180 mmHg（デフォルト）</span>
+          </div>
+          <div id="lobby-max-bp-options" class="grid grid-cols-2 sm:grid-cols-5 gap-2"></div>
+        </div>
+
         <div id="lobby-host-controls" class="flex flex-wrap items-center justify-between gap-2 pt-2 border-t border-white/10">
           <div class="flex items-center gap-2">
-            <button id="btn-add-bot" type="button" class="h-10 px-4 rounded-xl bg-zinc-800 hover:bg-zinc-700 border border-zinc-600 text-white text-xs font-bold transition active:scale-95 disabled:opacity-40">
-              + CPUボット追加
+            <button id="btn-add-bot" type="button" class="px-3 py-2 rounded-lg bg-zinc-800 hover:bg-zinc-700 border border-zinc-600 text-xs font-bold text-white disabled:opacity-40">
+              CPUボット追加
             </button>
-            <button id="btn-remove-bot" type="button" class="h-10 px-4 rounded-xl bg-zinc-900 hover:bg-zinc-800 border border-zinc-700 text-zinc-300 text-xs font-bold transition active:scale-95 disabled:opacity-40">
-              - CPUボット削除
+            <button id="btn-remove-bot" type="button" class="px-3 py-2 rounded-lg bg-zinc-900 hover:bg-zinc-800 border border-zinc-700 text-xs font-bold text-zinc-300 disabled:opacity-40">
+              CPU削除
             </button>
           </div>
-          <button id="btn-start-game" type="button" class="h-11 px-6 rounded-xl bg-gradient-to-b from-red-600 to-red-800 hover:from-red-500 hover:to-red-700 border border-amber-400/70 text-white font-black text-sm shadow-lg transition active:scale-95 disabled:opacity-40">
+          <button id="btn-start-game" type="button" class="px-6 py-2.5 rounded-xl bg-red-600 hover:bg-red-500 active:scale-95 text-white font-black text-sm shadow border border-amber-300/40 disabled:opacity-40 transition">
             ゲーム開始！
           </button>
         </div>
-        <div id="lobby-client-wait" class="hidden text-center text-xs text-amber-200/90 font-semibold pt-2 border-t border-white/10">
+
+        <div id="lobby-client-wait" class="hidden text-center text-xs text-amber-200 font-bold py-2 bg-black/30 rounded-xl">
           ホストがゲームを開始するのを待っています...
         </div>
       </div>
     </section>
 
-    <!-- ==================== 3. ゲーム画面 ==================== -->
-    <section id="view-game" class="hidden flex-col gap-3 sm:gap-4 pop-in">
-      <!-- ラウンド＆ターン情報 -->
-      <div class="panel rounded-xl px-4 py-2.5 flex flex-wrap items-center justify-between gap-2">
+    <!-- 3. ゲーム画面 -->
+    <section id="view-game" class="hidden flex-col gap-3">
+      <!-- ラウンド＆案内バー -->
+      <div class="flex flex-wrap items-center justify-between gap-2 px-1">
         <div class="flex items-center gap-2">
-          <span class="px-2.5 py-0.5 rounded-full bg-red-900/90 border border-amber-400/50 text-amber-200 text-xs font-black">
-            第 <span id="game-round">1</span> 巡
-          </span>
-          <span id="game-phase-badge" class="text-xs sm:text-sm font-black text-white"></span>
+          <span id="game-round-badge" class="px-2.5 py-1 rounded-lg bg-red-800 border border-amber-300/40 text-xs font-black text-amber-100">R1</span>
+          <span id="game-phase-title" class="text-sm sm:text-base font-black text-white">注文フェーズ</span>
         </div>
-        <div id="game-turn-indicator" class="flex items-center gap-1.5 text-xs sm:text-sm font-bold text-amber-300"></div>
+        <div id="game-status-note" class="text-xs font-bold text-amber-300 truncate max-w-full"></div>
       </div>
 
-      <!-- プレイヤー血圧バー一覧 -->
-      <div id="game-players-bar" class="grid grid-cols-2 lg:grid-cols-4 gap-2 sm:gap-3"></div>
+      <!-- プレイヤー血圧バー -->
+      <div id="game-players-bar" class="grid grid-cols-2 sm:grid-cols-4 gap-2"></div>
 
       <!-- 3-A. 注文フェーズ -->
-      <div id="phase-order" class="hidden flex-col gap-4 panel rounded-2xl p-4 sm:p-5">
+      <div id="phase-order" class="hidden wood-panel rounded-2xl p-4 sm:p-5 flex flex-col gap-4">
         <div id="order-controls" class="grid grid-cols-1 md:grid-cols-2 gap-4">
+          <!-- 左側：どんぶりサイズ（公開） -->
           <div class="flex flex-col gap-2">
-            <div class="text-xs font-black text-amber-300">1. どんぶりサイズ（公開）</div>
-            <div id="size-options" class="flex flex-col gap-1.5"></div>
+            <div class="text-xs font-black text-amber-300">1. どんぶりサイズ（食卓で公開）</div>
+            <div id="order-size-grid" class="grid grid-cols-3 gap-2"></div>
           </div>
+          <!-- 右側：味の濃さ（秘密） -->
           <div class="flex flex-col gap-2">
-            <div class="text-xs font-black text-amber-300">2. 味の濃さ（秘密）</div>
-            <div id="flavor-options" class="flex flex-col gap-1.5"></div>
+            <div class="text-xs font-black text-red-400">2. 味の濃さ（食べるまで秘密）</div>
+            <div id="order-flavor-grid" class="grid grid-cols-3 gap-2"></div>
           </div>
         </div>
+
         <div class="flex flex-wrap items-center justify-between gap-3 pt-3 border-t border-white/10">
-          <div class="text-xs sm:text-sm font-bold text-zinc-200">
-            注文内容：<span id="order-summary-text" class="text-amber-300 font-black"></span>
-            <span class="ml-2 text-xs text-zinc-400">（塩分目安：<span id="order-summary-salt" class="font-mono text-red-400 font-black"></span>）</span>
+          <div class="flex flex-col">
+            <span id="order-summary-text" class="text-sm font-black text-white">丸新ラーメン（中盛・普通）</span>
+            <span id="order-summary-salt" class="text-xs font-mono font-bold text-amber-300">予定塩分: +24</span>
           </div>
-          <button id="btn-submit-order" type="button" class="h-11 px-6 rounded-xl bg-gradient-to-b from-red-600 to-red-800 hover:from-red-500 hover:to-red-700 border border-amber-400/70 text-white font-black text-sm shadow-lg transition active:scale-95">
-            この1杯を注文する
+          <button id="btn-submit-order" type="button" class="px-6 py-2.5 rounded-xl bg-red-600 hover:bg-red-500 active:scale-95 text-white font-black text-sm shadow border border-amber-300/40 transition">
+            この内容で注文する
           </button>
         </div>
-        <div id="order-waiting-msg" class="hidden text-center py-6 text-sm font-black text-amber-300 animate-pulse">
-          他のプレイヤーの注文を待っています…
+
+        <div id="order-wait-msg" class="hidden text-center py-4 bg-black/35 rounded-xl border border-white/10">
+          <div class="text-sm font-black text-amber-200">注文完了！他のプレイヤーを待っています...</div>
         </div>
       </div>
 
-      <!-- 3-B. 手番決定ルーレット画面 -->
-      <div id="phase-roulette" class="hidden flex-col items-center gap-4 panel rounded-2xl p-6 text-center">
-        <div class="text-lg sm:text-2xl font-black text-amber-300">選択順ルーレット</div>
-        <div id="roulette-list" class="w-full max-w-md flex flex-col gap-2.5"></div>
-        <div id="roulette-footer-msg" class="text-xs sm:text-sm font-bold text-zinc-300"></div>
+      <!-- 3-B. 手番決定ルーレットフェーズ -->
+      <div id="phase-roulette" class="hidden wood-panel rounded-2xl p-6 flex flex-col items-center justify-center gap-4 min-h-[220px]">
+        <div id="roulette-status-label" class="text-sm sm:text-base font-black text-amber-300 tracking-wider">選択順をシャッフル中...</div>
+        <div id="roulette-list" class="w-full max-w-md flex flex-col gap-2"></div>
       </div>
 
       <!-- 3-C. 食卓フェーズ -->
-      <div id="phase-table" class="hidden flex-col gap-3">
-        <div class="table-surface rounded-2xl p-3 sm:p-5 flex flex-col gap-3">
-          <div id="table-event-banner" class="text-center text-xs sm:text-sm font-bold text-amber-100 bg-black/50 border border-amber-400/30 rounded-xl px-3 py-1.5"></div>
-          <!-- 自分専用のレンゲチェック結果（残しておくバナー） -->
-          <div id="private-renge-banner" class="hidden text-center text-xs sm:text-sm font-black text-emerald-200 bg-emerald-950/90 border border-emerald-400/60 rounded-xl px-3 py-2 shadow-md"></div>
-          <div id="table-bowls-grid" class="grid grid-cols-5 items-end gap-1.5 sm:gap-3 min-h-[120px] sm:min-h-[140px]"></div>
+      <div id="phase-table" class="hidden wood-panel rounded-2xl p-3 sm:p-5 flex flex-col gap-3">
+        <!-- 自分専用レンゲ比較結果バナー -->
+        <div id="private-renge-banner" class="hidden rounded-xl bg-sky-950/90 border border-sky-400/60 px-3 py-2 text-xs sm:text-sm font-black text-sky-100"></div>
+
+        <!-- スキルターゲット案内 -->
+        <div id="skill-target-banner" class="hidden rounded-xl bg-amber-950/90 border border-amber-400 px-3 py-2 flex items-center justify-between gap-2">
+          <span id="skill-target-text" class="text-xs font-black text-amber-200">対象のどんぶりを選んでください</span>
+          <button id="btn-cancel-skill" type="button" class="px-2.5 py-1 rounded-lg bg-zinc-900 text-xs font-bold text-zinc-200 border border-zinc-600">キャンセル</button>
+        </div>
+
+        <!-- 最大5杯を1列で表示 -->
+        <div id="table-bowls-grid" class="grid grid-cols-5 gap-1.5 sm:gap-3 items-end"></div>
+
+        <!-- 手元スキル一覧 -->
+        <div class="pt-2 border-t border-white/10 flex flex-col gap-2">
+          <div class="text-[11px] font-black text-amber-300">所持スキル（自分のターンに使用可能・最大3つ）</div>
+          <div id="my-skills-list" class="flex flex-wrap gap-2"></div>
         </div>
       </div>
 
       <!-- 3-D. 実食・結果発表フェーズ -->
-      <div id="phase-reveal" class="hidden flex-col gap-4 panel rounded-2xl p-5 text-center">
-        <div>
-          <div id="reveal-title" class="text-xl sm:text-3xl font-black text-amber-300"></div>
-          <div id="reveal-subtitle" class="text-xs sm:text-sm text-zinc-300 mt-1"></div>
-        </div>
-        <div id="reveal-cards-grid" class="grid grid-cols-1 sm:grid-cols-2 gap-3 text-left"></div>
-        <div id="reveal-footer-msg" class="text-xs sm:text-sm font-bold text-amber-200 animate-pulse"></div>
+      <div id="phase-reveal" class="hidden wood-panel rounded-2xl p-4 sm:p-6 flex flex-col items-center gap-4">
+        <div id="reveal-header-msg" class="text-lg sm:text-xl font-black text-amber-300 text-center animate-slurp">ずずず… 完食待ち…</div>
+        <div id="reveal-cards-grid" class="w-full grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3"></div>
       </div>
 
-      <!-- スキル＆店内ログ -->
-      <div class="grid grid-cols-1 lg:grid-cols-3 gap-3">
-        <div class="lg:col-span-2 panel rounded-xl p-3.5 flex flex-col gap-2">
-          <div class="flex items-center justify-between">
-            <span class="text-xs font-black text-amber-300">所持スキル（<span id="skill-count-label">0 / 3</span>）</span>
-            <button id="btn-cancel-skill" type="button" class="hidden px-2.5 py-0.5 rounded bg-zinc-800 hover:bg-zinc-700 text-zinc-200 text-[11px] font-bold">
-              選択キャンセル
-            </button>
-          </div>
-          <div id="my-skills-list" class="grid grid-cols-1 sm:grid-cols-3 gap-2"></div>
-        </div>
-        <div class="panel rounded-xl p-3.5 flex flex-col gap-2">
-          <div class="text-xs font-black text-amber-300">店内ログ</div>
-          <div id="game-log" class="text-[11px] text-zinc-300 space-y-1 max-h-28 overflow-y-auto pr-1"></div>
-        </div>
+      <!-- 店内ログ -->
+      <div class="bg-black/45 border border-white/10 rounded-xl p-2.5">
+        <div class="text-[10px] font-bold text-zinc-400 mb-1">店内ログ</div>
+        <div id="game-log" class="text-xs text-zinc-200 flex flex-col gap-0.5 max-h-24 overflow-y-auto font-mono"></div>
       </div>
     </section>
 
-    <!-- ==================== 4. 結果発表画面 ==================== -->
-    <section id="view-result" class="hidden flex-col gap-4 pop-in">
-      <div class="panel rounded-2xl p-6 text-center flex flex-col items-center gap-3">
-        <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-amber-500/20 border border-amber-400/60 text-amber-200 text-xs font-black">
-          対戦終了
-        </div>
-        <h2 id="result-winner-title" class="text-2xl sm:text-3xl font-black text-amber-300">優勝：---</h2>
+    <!-- 4. 最終結果画面 -->
+    <section id="view-result" class="hidden flex-1 flex-col items-center justify-center py-4">
+      <div class="wood-panel rounded-2xl p-6 w-full max-w-lg flex flex-col items-center gap-4 text-center">
+        <div class="text-xs font-black text-amber-300 tracking-widest">GAME SET</div>
+        <h2 id="result-winner-title" class="text-2xl sm:text-3xl font-black text-white">勝者決定！</h2>
         <p id="result-subtitle" class="text-xs sm:text-sm text-zinc-300"></p>
-        <div id="result-rankings" class="w-full max-w-md flex flex-col gap-2 mt-2"></div>
-        <div class="flex flex-wrap items-center justify-center gap-3 mt-4">
-          <button id="btn-rematch" type="button" class="h-11 px-6 rounded-xl bg-gradient-to-b from-red-600 to-red-800 hover:from-red-500 hover:to-red-700 border border-amber-400/70 text-white font-black text-sm shadow-lg transition active:scale-95">
-            もう一度遊ぶ
+        <div id="result-rankings" class="w-full flex flex-col gap-2 text-left"></div>
+        <div class="flex flex-wrap items-center justify-center gap-3 pt-2">
+          <button id="btn-rematch" type="button" class="px-6 py-2.5 rounded-xl bg-red-600 hover:bg-red-500 text-white font-black text-sm border border-amber-300/40">
+            もう一回遊ぶ
           </button>
-          <button id="btn-back-lobby" type="button" class="h-11 px-6 rounded-xl bg-zinc-800 hover:bg-zinc-700 border border-zinc-600 text-zinc-100 font-bold text-sm transition active:scale-95">
-            ロビーに戻る
+          <button id="btn-back-lobby" type="button" class="px-5 py-2.5 rounded-xl bg-zinc-800 hover:bg-zinc-700 text-zinc-100 font-bold text-sm border border-zinc-600">
+            ロビーへ戻る
           </button>
         </div>
-        <div id="result-client-note" class="hidden text-xs text-amber-200/90 font-semibold mt-2">
-          ホストが再戦またはロビー復帰を選択するのを待っています...
-        </div>
+        <div id="result-client-note" class="hidden text-xs text-amber-200 font-bold">ホストの操作を待っています...</div>
       </div>
     </section>
-
   </main>
 
-  <!-- ==================== モーダル：遊び方（SVG図解付き） ==================== -->
-  <div id="modal-help" class="hidden fixed inset-0 z-50 bg-black/75 backdrop-blur-sm flex items-center justify-center p-3">
-    <div class="panel rounded-2xl w-full max-w-2xl max-h-[90vh] overflow-y-auto p-5 sm:p-6 flex flex-col gap-4 pop-in">
-      <div class="flex items-center justify-between border-b border-white/10 pb-3">
-        <h3 class="text-lg font-black text-amber-300">SALTY NOODLE SHOT TRICK の遊び方</h3>
-        <button type="button" onclick="closeModal('modal-help')" class="w-8 h-8 rounded-lg bg-zinc-800 hover:bg-zinc-700 flex items-center justify-center text-zinc-300">
-          <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
-        </button>
-      </div>
-
-      <div class="grid grid-cols-1 sm:grid-cols-3 gap-3 text-center">
-        <div class="bg-black/40 border border-white/10 rounded-xl p-3 flex flex-col items-center gap-2">
-          <svg class="w-16 h-12" viewBox="0 0 80 60">
-            <path d="M18 28 h44 c0 14 -9 22 -22 22 s-22 -8 -22 -22 z" fill="#27272a" stroke="#f59e0b" stroke-width="2"/>
-            <ellipse cx="40" cy="28" rx="21" ry="5" fill="#d97706"/>
-            <text x="40" y="16" text-anchor="middle" fill="#fef3c7" font-size="9" font-weight="bold">濃さ: 秘密</text>
-          </svg>
-          <div class="text-xs font-black text-amber-200">1. 全員で1杯注文</div>
-          <p class="text-[11px] text-zinc-300 leading-snug">味の濃さ（薄め/普通/濃いめ）とサイズを選んで注文します。</p>
-        </div>
-
-        <div class="bg-black/40 border border-white/10 rounded-xl p-3 flex flex-col items-center gap-2">
-          <svg class="w-24 h-12" viewBox="0 0 110 60">
-            <!-- 小 -->
-            <path d="M8 38 h22 c0 8 -5 12 -11 12 s-11 -4 -11 -12 z" fill="#3f3f46" stroke="#a1a1aa" stroke-width="1.5"/>
-            <ellipse cx="19" cy="38" rx="10.5" ry="3" fill="#d97706"/>
-            <text x="19" y="29" text-anchor="middle" fill="#d4d4d8" font-size="8">小</text>
-            <!-- 中 -->
-            <path d="M36 32 h30 c0 12 -7 18 -15 18 s-15 -6 -15 -18 z" fill="#27272a" stroke="#fbbf24" stroke-width="1.8"/>
-            <ellipse cx="51" cy="32" rx="14.5" ry="4" fill="#d97706"/>
-            <text x="51" y="22" text-anchor="middle" fill="#fde68a" font-size="8">中</text>
-            <!-- 大 -->
-            <path d="M72 24 h34 c0 16 -8 26 -17 26 s-17 -10 -17 -26 z" fill="#7f1d1d" stroke="#f59e0b" stroke-width="2"/>
-            <ellipse cx="89" cy="24" rx="16.5" ry="4.5" fill="#b45309"/>
-            <text x="89" y="13" text-anchor="middle" fill="#fca5a5" font-size="8" font-weight="bold">大(目立つ!)</text>
-          </svg>
-          <div class="text-xs font-black text-amber-200">2. サイズの駆け引き</div>
-          <p class="text-[11px] text-zinc-300 leading-snug">どんぶりの大きさは丸見え！「薄め＋大盛」で安全牌を目印にする等、心理戦が熱くなります。</p>
-        </div>
-
-        <div class="bg-black/40 border border-white/10 rounded-xl p-3 flex flex-col items-center gap-2">
-          <svg class="w-16 h-12" viewBox="0 0 80 60">
-            <rect x="10" y="20" width="60" height="14" rx="7" fill="#27272a" stroke="#52525b" stroke-width="1.5"/>
-            <rect x="12" y="22" width="46" height="10" rx="5" fill="#ef4444"/>
-            <text x="40" y="49" text-anchor="middle" fill="#fca5a5" font-size="10" font-weight="bold">BP &gt; 180 失格</text>
-          </svg>
-          <div class="text-xs font-black text-amber-200">3. 最後まで生き残れ</div>
-          <p class="text-[11px] text-zinc-300 leading-snug">食べた塩分で血圧が上昇。初期115から始まり、180を超えたら失格・退場です。</p>
-        </div>
-      </div>
-
-      <div class="bg-black/35 border border-white/10 rounded-xl p-3.5 text-xs text-zinc-200 flex flex-col gap-1.5">
-        <div class="font-black text-amber-300">主な消耗品スキル（毎ターン開始時に1つ獲得・最大3つ所持）</div>
-        <ul class="space-y-1 text-[11px] text-zinc-300 list-disc pl-4">
-          <li><strong class="text-white">味見センサー</strong>：指定した1杯の塩分・味の濃さを自分だけ可視化。</li>
-          <li><strong class="text-white">お冷（水）</strong>：自分の血圧を-15下げて塩分を薄める。</li>
-          <li><strong class="text-white">こしょう投入</strong>：指定した1杯の塩分を+20上乗せして罠を仕掛ける。</li>
-          <li><strong class="text-white">れんげチェック</strong>：指定した2杯のうち、塩分が高い方を判定する。</li>
-        </ul>
-      </div>
-
-      <button type="button" onclick="closeModal('modal-help')" class="h-11 rounded-xl bg-amber-500 hover:bg-amber-400 text-zinc-950 font-black text-sm">閉じる</button>
-    </div>
-  </div>
-
-  <!-- ==================== モーダル：プロフィール（名前・色・形）変更 ==================== -->
-  <div id="modal-profile" class="hidden fixed inset-0 z-50 bg-black/75 backdrop-blur-sm flex items-center justify-center p-3">
-    <div class="panel rounded-2xl w-full max-w-md p-5 flex flex-col gap-4 pop-in">
-      <div class="flex items-center justify-between border-b border-white/10 pb-2.5">
-        <h3 class="text-base font-black text-amber-300">プレイヤー名・識別アイコン変更</h3>
-        <button type="button" onclick="closeModal('modal-profile')" class="w-8 h-8 rounded-lg bg-zinc-800 hover:bg-zinc-700 flex items-center justify-center text-zinc-300">
-          <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
-        </button>
-      </div>
-
+  <!-- プロフィール編集モーダル -->
+  <div id="modal-profile" class="hidden fixed inset-0 z-50 bg-black/75 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="wood-panel rounded-2xl p-5 w-full max-w-sm flex flex-col gap-4">
+      <h3 class="text-base font-black text-white">プレイヤー設定</h3>
       <div class="flex flex-col gap-1.5">
-        <label for="input-player-name" class="text-xs font-bold text-zinc-300">プレイヤー名（最大10文字）</label>
-        <input id="input-player-name" type="text" maxlength="10" class="h-11 px-3.5 rounded-xl bg-zinc-900 border border-zinc-700 focus:border-amber-400 focus:outline-none text-white font-bold text-sm">
+        <label for="input-profile-name" class="text-xs font-bold text-amber-200">名前（最大12文字）</label>
+        <input id="input-profile-name" type="text" maxlength="12" class="px-3 py-2 rounded-lg bg-zinc-900 border border-zinc-700 text-sm text-white focus:outline-none focus:border-amber-400" />
       </div>
-
-      <div class="flex flex-col gap-2">
-        <div class="text-xs font-bold text-zinc-300">識別カラー＆形（色弱対応）</div>
-        <div id="profile-color-picker" class="grid grid-cols-3 gap-2"></div>
+      <div class="flex flex-col gap-1.5">
+        <span class="text-xs font-bold text-amber-200">識別カラー＆アイコン</span>
+        <div id="profile-identity-grid" class="grid grid-cols-4 gap-2"></div>
       </div>
-
-      <div class="flex gap-2 pt-1">
-        <button type="button" onclick="closeModal('modal-profile')" class="flex-1 h-11 rounded-xl bg-zinc-800 hover:bg-zinc-700 text-zinc-200 font-bold text-sm">キャンセル</button>
-        <button id="btn-save-profile" type="button" class="flex-1 h-11 rounded-xl bg-amber-500 hover:bg-amber-400 text-zinc-950 font-black text-sm">決定する</button>
+      <div class="flex justify-end gap-2 pt-2 border-t border-white/10">
+        <button id="btn-close-profile" type="button" class="px-4 py-2 rounded-lg bg-zinc-800 text-xs font-bold text-zinc-200">キャンセル</button>
+        <button id="btn-save-profile" type="button" class="px-4 py-2 rounded-lg bg-red-600 text-xs font-black text-white">保存</button>
       </div>
     </div>
   </div>
 
-  <!-- ==================== モーダル：音声設定 ==================== -->
-  <div id="modal-audio" class="hidden fixed inset-0 z-50 bg-black/75 backdrop-blur-sm flex items-center justify-center p-3">
-    <div class="panel rounded-2xl w-full max-w-sm p-5 flex flex-col gap-4 pop-in">
-      <div class="flex items-center justify-between border-b border-white/10 pb-2.5">
-        <h3 class="text-base font-black text-amber-300">サウンド設定</h3>
-        <button type="button" onclick="closeModal('modal-audio')" class="w-8 h-8 rounded-lg bg-zinc-800 hover:bg-zinc-700 flex items-center justify-center text-zinc-300">
-          <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
-        </button>
+  <!-- 遊び方モーダル -->
+  <div id="modal-howto" class="hidden fixed inset-0 z-50 bg-black/75 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="wood-panel rounded-2xl p-5 w-full max-w-md max-h-[85vh] overflow-y-auto flex flex-col gap-3">
+      <div class="flex items-center justify-between">
+        <h3 class="text-base font-black text-amber-200">遊び方 - SALTY NOODLE SHOT TRICK</h3>
+        <button id="btn-close-howto" type="button" class="px-2.5 py-1 rounded-lg bg-zinc-800 text-xs font-bold text-zinc-200">閉じる</button>
       </div>
-
-      <!-- SE -->
-      <div class="flex flex-col gap-2">
-        <div class="flex items-center justify-between">
-          <span class="text-sm font-bold text-white">効果音（SE）</span>
-          <button id="toggle-se" type="button" class="px-3 py-1 rounded-full text-xs font-black border transition"></button>
+      <div class="text-xs text-zinc-200 flex flex-col gap-2.5 leading-relaxed">
+        <div class="bg-black/35 rounded-xl p-3 border border-white/10">
+          <div class="font-black text-amber-300 mb-1">1. 注文（サイズ公開 × 濃さ秘密）</div>
+          全員が「どんぶりサイズ（小・中・大）」と「味の濃さ（薄め・普通・濃いめ）」を選びます。
+          大盛・薄め（塩分16）より、小盛・濃いめ（塩分29）の方が塩分が高くなります。
         </div>
-        <input id="slider-se" type="range" min="0" max="1" step="0.05" class="audio-slider w-full">
-      </div>
-
-      <!-- BGM -->
-      <div class="flex flex-col gap-2 pt-2 border-t border-white/10">
-        <div class="flex items-center justify-between">
-          <span class="text-sm font-bold text-white">BGM（ループ）</span>
-          <button id="toggle-bgm" type="button" class="px-3 py-1 rounded-full text-xs font-black border transition"></button>
+        <div class="bg-black/35 rounded-xl p-3 border border-white/10">
+          <div class="font-black text-amber-300 mb-1">2. 厨房からランダム1杯追加</div>
+          食卓には全員の注文に加えて完全ランダムな1杯が追加され、シャッフルされます。
+          手番ルーレットで決まった順に1杯ずつ選びます。
         </div>
-        <input id="slider-bgm" type="range" min="0" max="1" step="0.05" class="audio-slider w-full">
+        <div class="bg-black/35 rounded-xl p-3 border border-white/10">
+          <div class="font-black text-amber-300 mb-1">3. 一斉実食＆血圧判定</div>
+          最後の1杯が残った時点で全員が一斉に完食します。血圧（BP）が上限を超えると「塩分過多!!」で脱落。最後まで生き残った人の勝利です。
+        </div>
+        <div class="bg-black/35 rounded-xl p-3 border border-white/10">
+          <div class="font-black text-amber-300 mb-1">4. 消耗品スキル（毎ラウンド1つ補充）</div>
+          ・味見センサー：1杯の塩分と味の濃さを自分だけ確認<br/>
+          ・お冷（水）：自分の血圧を -15<br/>
+          ・こしょう投入：1杯の塩分を +20 上乗せ<br/>
+          ・れんげチェック：2杯のうち塩分が高い方を判定
+        </div>
       </div>
-
-      <button type="button" onclick="closeModal('modal-audio')" class="h-11 rounded-xl bg-amber-500 hover:bg-amber-400 text-zinc-950 font-black text-sm mt-1">閉じる</button>
     </div>
   </div>
 
-  <!-- フッター（免責事項・原文のまま常時表示） -->
-  <footer class="w-full bg-zinc-950/95 border-t border-white/10 mt-6 py-3 px-4 text-center">
-    <p class="text-[11px] text-zinc-400 max-w-4xl mx-auto leading-relaxed">
+  <!-- 免責事項フッター（原文） -->
+  <footer class="mt-auto border-t border-white/10 bg-black/50 px-3 py-2.5 text-center">
+    <p class="text-[10px] text-zinc-400 max-w-4xl mx-auto leading-relaxed">
       免責事項 本サイトは運営者個人の利用を目的としており、第三者の利用を想定していません。利用により生じる一切の損害（データの消失・破損、出力の不具合などを含みます）について責任を負いません。
     </p>
   </footer>
@@ -579,721 +376,461 @@
     ========================================================================= */
     const MAX_PLAYERS = 4;
     const INITIAL_BP = 115;
-    const MAX_BP = 180;
+    const DEFAULT_MAX_BP = 180;
+    const BASE_SALT = 24;
     const MAX_SKILLS = 3;
     const PEER_PREFIX = 'marushin-ramen-rr-';
 
-    // 識別カラー＆形（色だけでなく形も変えて色弱対応）
-    const IDENTITY_PRESETS = [
-      { id: 'red-circle',   label: '赤・丸',   color: '#ef4444', shape: 'circle' },
-      { id: 'blue-square',  label: '青・四角', color: '#3b82f6', shape: 'square' },
-      { id: 'amber-tri',    label: '黄・三角', color: '#f59e0b', shape: 'triangle' },
-      { id: 'green-diamond',label: '緑・菱形', color: '#10b981', shape: 'diamond' },
-      { id: 'purple-hex',   label: '紫・六角', color: '#a855f7', shape: 'hex' },
-      { id: 'cyan-star',    label: '水・星',   color: '#06b6d4', shape: 'star' }
+    // 最大血圧プリセット（高血圧ガイドライン基準ベース＋カオス枠）
+    const MAX_BP_OPTIONS = [
+      { value: 140, label: '140', desc: '高血圧 I度（短期決戦）' },
+      { value: 160, label: '160', desc: '高血圧 II度（やや短め）' },
+      { value: 180, label: '180', desc: '高血圧 III度（標準）' },
+      { value: 250, label: '250', desc: '限界突破（長期戦）' },
+      { value: 300, label: '300', desc: '測定不能（超長期戦）' }
     ];
 
-    // 丸新ラーメン メニュー（種類選択なし・固定）
-    const MENU_ITEMS = [
-      { id: 'ramen', name: '丸新ラーメン', baseSalt: 24, desc: '看板の豚骨ラーメン' }
+    function getMaxBp() {
+      if (gameState && typeof gameState.maxBp === 'number') {
+        return gameState.maxBp;
+      }
+      return DEFAULT_MAX_BP;
+    }
+
+    const IDENTITIES = [
+      { id: 'ramen', emoji: '🍜', label: 'ラーメン', color: '#ef4444' },
+      { id: 'gyoza', emoji: '🥟', label: '餃子', color: '#f59e0b' },
+      { id: 'chopsticks', emoji: '🥢', label: '箸', color: '#10b981' },
+      { id: 'rice', emoji: '🍚', label: 'ライス', color: '#0ea5e9' },
+      { id: 'naruto', emoji: '🍥', label: 'なると', color: '#ec4899' },
+      { id: 'chili', emoji: '🌶️', label: '唐辛子', color: '#dc2626' },
+      { id: 'egg', emoji: '🥚', label: '味玉', color: '#eab308' },
+      { id: 'beer', emoji: '🍺', label: 'ビール', color: '#f97316' }
     ];
 
-    // 味の濃さ
-    const FLAVOR_OPTIONS = [
-      { id: 'light',  label: '薄め',   mult: 0.5,  desc: '塩分 ×0.50' },
-      { id: 'normal', label: '普通',   mult: 1.0,  desc: '塩分 ×1.00' },
-      { id: 'rich',   label: '濃いめ', mult: 1.5,  desc: '塩分 ×1.50' }
-    ];
-
-    // どんぶりサイズ（公開情報）
     const SIZE_OPTIONS = [
-      { id: 'small',  label: '小盛', mult: 0.80, desc: '塩分 -20% / 小どんぶり' },
-      { id: 'medium', label: '中盛', mult: 1.00, desc: '基本塩分 / 中どんぶり' },
-      { id: 'large',  label: '大盛', mult: 1.35, desc: '塩分 +35% / 大どんぶり' }
+      { id: 'small', label: '小盛', mult: 0.80, scalePx: '62%' },
+      { id: 'medium', label: '中盛', mult: 1.00, scalePx: '80%' },
+      { id: 'large', label: '大盛', mult: 1.35, scalePx: '98%' }
     ];
 
-    // スキル定義（食べずにスキップする「レンゲ交換」は廃止）
-    const SKILL_DEFS = {
-      sensor: { id: 'sensor', name: '味見センサー',   desc: '1杯の塩分・濃さを自分だけ可視化', targetCount: 1 },
-      water:  { id: 'water',  name: 'お冷（水）',     desc: '自分の血圧を -15 下げる',        targetCount: 0 },
-      pepper: { id: 'pepper', name: 'こしょう投入',   desc: '1杯の塩分を +20 上乗せする',     targetCount: 1 },
-      renge:  { id: 'renge',  name: 'れんげチェック', desc: '2杯のうち塩分が高い方を判定',    targetCount: 2 }
-    };
-    const SKILL_KEYS = Object.keys(SKILL_DEFS);
+    const FLAVOR_OPTIONS = [
+      { id: 'light', label: '薄め', mult: 0.50, desc: '塩分 ×0.50' },
+      { id: 'normal', label: '普通', mult: 1.00, desc: '塩分 ×1.00' },
+      { id: 'rich', label: '濃いめ', mult: 1.50, desc: '塩分 ×1.50' }
+    ];
+
+    const SKILL_DEFS = [
+      { id: 'sensor', name: '味見センサー', desc: '1杯の塩分・濃さを確認', targets: 1, badge: '偵' },
+      { id: 'water', name: 'お冷（水）', desc: '自分の血圧を -15', targets: 0, badge: '水' },
+      { id: 'pepper', name: 'こしょう投入', desc: '1杯の塩分を +20', targets: 1, badge: '辛' },
+      { id: 'renge', name: 'れんげチェック', desc: '2杯の塩分を比較', targets: 2, badge: '比' }
+    ];
+
+    const BOT_NAMES = ['ゲンさん', 'タカシ', 'ヨウコ'];
 
     /* =========================================================================
-       インラインSVGアイコン生成ヘルパー
+       サウンドエンジン（Web Audio API 自作SE・BGM）
     ========================================================================= */
-    function getIdentitySvg(presetId, sizeClass = 'w-5 h-5') {
-      const p = IDENTITY_PRESETS.find(x => x.id === presetId) || IDENTITY_PRESETS[0];
-      let shapeEl = '';
-      if (p.shape === 'circle') {
-        shapeEl = `<circle cx="12" cy="12" r="9" fill="${p.color}" stroke="#fff" stroke-width="1.8"/>`;
-      } else if (p.shape === 'square') {
-        shapeEl = `<rect x="4" y="4" width="16" height="16" rx="2.5" fill="${p.color}" stroke="#fff" stroke-width="1.8"/>`;
-      } else if (p.shape === 'triangle') {
-        shapeEl = `<polygon points="12,3 22,20 2,20" fill="${p.color}" stroke="#fff" stroke-width="1.8" stroke-linejoin="round"/>`;
-      } else if (p.shape === 'diamond') {
-        shapeEl = `<polygon points="12,2 22,12 12,22 2,12" fill="${p.color}" stroke="#fff" stroke-width="1.8" stroke-linejoin="round"/>`;
-      } else if (p.shape === 'hex') {
-        shapeEl = `<polygon points="12,2 21,7 21,17 12,22 3,17 3,7" fill="${p.color}" stroke="#fff" stroke-width="1.8" stroke-linejoin="round"/>`;
-      } else {
-        shapeEl = `<polygon points="12,2 15,8.5 22,9.3 17,14 18.5,21 12,17.5 5.5,21 7,14 2,9.3 9,8.5" fill="${p.color}" stroke="#fff" stroke-width="1.5" stroke-linejoin="round"/>`;
-      }
-      return `<svg class="${sizeClass} shrink-0" viewBox="0 0 24 24" aria-hidden="true">${shapeEl}</svg>`;
-    }
-
-    function getSkillIconSvg(skillId, sizeClass = 'w-5 h-5') {
-      const icons = {
-        sensor: `<svg class="${sizeClass}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg>`,
-        water:  `<svg class="${sizeClass}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2.69l5.66 5.66a8 8 0 1 1-11.31 0z"/></svg>`,
-        pass:   `<svg class="${sizeClass}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><polyline points="17 1 21 5 17 9"/><path d="M3 11V9a4 4 0 0 1 4-4h14"/><polyline points="7 23 3 19 7 15"/><path d="M21 13v2a4 4 0 0 1-4 4H3"/></svg>`,
-        pepper: `<svg class="${sizeClass}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M8 2h8l1 4H7l1-4z"/><rect x="6" y="6" width="12" height="15" rx="2"/><circle cx="10" cy="12" r="0.8" fill="currentColor"/><circle cx="14" cy="12" r="0.8" fill="currentColor"/><circle cx="12" cy="16" r="0.8" fill="currentColor"/></svg>`,
-        renge:  `<svg class="${sizeClass}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/><line x1="8" y1="11" x2="14" y2="11"/></svg>`
-      };
-      return icons[skillId] || '';
-    }
-
-    function getBowlSvg(sizeId, peppered = false) {
-      const scaleMap = {
-        small:  { cls: 'w-[68%] max-w-[78px] h-auto',   rim: '#a1a1aa', body: '#27272a', label: '小盛' },
-        medium: { cls: 'w-[84%] max-w-[102px] h-auto',  rim: '#f59e0b', body: '#1f2937', label: '中盛' },
-        large:  { cls: 'w-full max-w-[128px] h-auto',   rim: '#f59e0b', body: '#7f1d1d', label: '大盛' }
-      };
-      const s = scaleMap[sizeId] || scaleMap.medium;
-      const pepperBadge = peppered
-        ? `<g transform="translate(86, 12)"><circle cx="0" cy="0" r="10" fill="#18181b" stroke="#f59e0b" stroke-width="1.5"/><circle cx="-3" cy="-2" r="1.4" fill="#ef4444"/><circle cx="3" cy="-1" r="1.4" fill="#ef4444"/><circle cx="0" cy="3" r="1.4" fill="#ef4444"/></g>`
-        : '';
-      return `
-        <svg viewBox="0 0 110 80" class="${s.cls} overflow-visible mx-auto">
-          <!-- 湯気 -->
-          <path d="M36 18 q-3 -6 0 -11" stroke="rgba(255,255,255,0.45)" stroke-width="2" fill="none" stroke-linecap="round"/>
-          <path d="M55 15 q-3 -6 0 -11" stroke="rgba(255,255,255,0.45)" stroke-width="2" fill="none" stroke-linecap="round"/>
-          <path d="M74 18 q-3 -6 0 -11" stroke="rgba(255,255,255,0.45)" stroke-width="2" fill="none" stroke-linecap="round"/>
-          <!-- どんぶり本体 -->
-          <path d="M12 32 h86 c0 28 -17 42 -43 42 s-43 -14 -43 -42 z" fill="${s.body}" stroke="${s.rim}" stroke-width="3"/>
-          <!-- 雷紋風ライン -->
-          <path d="M22 46 h66" stroke="${s.rim}" stroke-width="1.5" stroke-dasharray="6 4" opacity="0.7"/>
-          <!-- スープ -->
-          <ellipse cx="55" cy="32" rx="41" ry="10" fill="#b45309" stroke="#fde68a" stroke-width="1.2"/>
-          <!-- 麺 -->
-          <path d="M26 32 q10 -7 20 0 t20 0 t18 0" stroke="#fde68a" stroke-width="3" fill="none" stroke-linecap="round"/>
-          <!-- チャーシュー＆ねぎ -->
-          <ellipse cx="42" cy="29" rx="9" ry="4" fill="#7c2d12" stroke="#fca5a5" stroke-width="1"/>
-          <circle cx="67" cy="30" r="3" fill="#4ade80"/>
-          <circle cx="72" cy="28" r="2.5" fill="#22c55e"/>
-          <circle cx="62" cy="33" r="2.5" fill="#86efac"/>
-          <!-- レンゲ -->
-          <path d="M78 26 l18 -14" stroke="#e5e7eb" stroke-width="4" stroke-linecap="round"/>
-          ${pepperBadge}
-        </svg>
-      `;
-    }
-
-    /* =========================================================================
-       Web Audio API サウンドエンジン（SE & ループBGM）
-    ========================================================================= */
-    const Sound = (() => {
-      let ctx = null;
-      let bgmTimer = null;
-      let bgmStep = 0;
-
-      // localStorageから設定読み込み
-      let prefs = { seOn: true, seVol: 0.65, bgmOn: true, bgmVol: 0.25 };
-      try {
-        const saved = localStorage.getItem('marushin_audio_prefs');
-        if (saved) prefs = { ...prefs, ...JSON.parse(saved) };
-      } catch (e) {}
-
-      function savePrefs() {
+    const Sound = {
+      ctx: null,
+      seEnabled: localStorage.getItem('snst_se') !== '0',
+      bgmEnabled: localStorage.getItem('snst_bgm') === '1',
+      bgmTimer: null,
+      bgmStep: 0,
+      unlock() {
         try {
-          localStorage.setItem('marushin_audio_prefs', JSON.stringify(prefs));
-        } catch (e) {}
-      }
-
-      function unlock() {
-        if (!ctx) {
-          const AC = window.AudioContext || window.webkitAudioContext;
-          if (!AC) return;
-          ctx = new AC();
-        }
-        if (ctx.state === 'suspended') {
-          ctx.resume().catch(() => {});
-        }
-        if (prefs.bgmOn && !bgmTimer) {
-          startBgm();
-        }
-      }
-
-      function playTone(freq, duration, type = 'triangle', vol = 0.2, slideTo = null) {
-        if (!prefs.seOn || !ctx || ctx.state !== 'running') return;
-        const now = ctx.currentTime;
-        const osc = ctx.createOscillator();
-        const gain = ctx.createGain();
-        osc.type = type;
-        osc.frequency.setValueAtTime(freq, now);
-        if (slideTo) osc.frequency.exponentialRampToValueAtTime(slideTo, now + duration);
-        gain.gain.setValueAtTime(vol * prefs.seVol, now);
-        gain.gain.exponentialRampToValueAtTime(0.001, now + duration);
-        osc.connect(gain);
-        gain.connect(ctx.destination);
-        osc.start(now);
-        osc.stop(now + duration + 0.02);
-      }
-
-      function playSE(name) {
-        if (!prefs.seOn || !ctx || ctx.state !== 'running') return;
-        switch (name) {
-          case 'order':
-            playTone(523, 0.09, 'square', 0.14);
-            setTimeout(() => playTone(659, 0.12, 'square', 0.14), 70);
-            break;
-          case 'place':
-            playTone(220, 0.12, 'triangle', 0.28, 120);
-            break;
-          case 'slurp':
-            // すする音風ノイズ＋上昇トーン
-            playTone(300, 0.28, 'sawtooth', 0.08, 720);
-            setTimeout(() => playTone(480, 0.2, 'triangle', 0.1, 880), 90);
-            break;
-          case 'danger':
-            playTone(220, 0.15, 'sawtooth', 0.2);
-            setTimeout(() => playTone(196, 0.22, 'sawtooth', 0.24), 140);
-            break;
-          case 'skill':
-            playTone(587, 0.08, 'sine', 0.18);
-            setTimeout(() => playTone(880, 0.16, 'sine', 0.18), 65);
-            break;
-          case 'bust':
-            playTone(180, 0.45, 'sawtooth', 0.25, 65);
-            setTimeout(() => playTone(130, 0.5, 'square', 0.2, 55), 160);
-            break;
-          case 'win':
-            [523, 659, 784, 1046].forEach((f, i) => {
-              setTimeout(() => playTone(f, 0.22, 'triangle', 0.22), i * 110);
-            });
-            break;
-          case 'click':
-            playTone(440, 0.04, 'triangle', 0.1);
-            break;
-        }
-      }
-
-      // 緊迫感のある和風ベース＋拍子木風ループBGM
-      const bgmNotes = [146.83, 146.83, 174.61, 146.83, 196.00, 174.61, 164.81, 130.81];
-      function startBgm() {
-        if (bgmTimer || !prefs.bgmOn) return;
-        bgmTimer = setInterval(() => {
-          if (!prefs.bgmOn || !ctx || ctx.state !== 'running') return;
-          const now = ctx.currentTime;
-          const freq = bgmNotes[bgmStep % bgmNotes.length];
-          const osc = ctx.createOscillator();
-          const gain = ctx.createGain();
-          osc.type = 'triangle';
-          osc.frequency.setValueAtTime(freq, now);
-          gain.gain.setValueAtTime(0.14 * prefs.bgmVol, now);
-          gain.gain.exponentialRampToValueAtTime(0.001, now + 0.36);
-          osc.connect(gain);
-          gain.connect(ctx.destination);
-          osc.start(now);
-          osc.stop(now + 0.38);
-
-          // 2拍ごとに軽い拍子木風クリック
-          if (bgmStep % 2 === 1) {
-            const cOsc = ctx.createOscillator();
-            const cGain = ctx.createGain();
-            cOsc.type = 'square';
-            cOsc.frequency.setValueAtTime(880, now);
-            cGain.gain.setValueAtTime(0.03 * prefs.bgmVol, now);
-            cGain.gain.exponentialRampToValueAtTime(0.001, now + 0.04);
-            cOsc.connect(cGain);
-            cGain.connect(ctx.destination);
-            cOsc.start(now);
-            cOsc.stop(now + 0.05);
+          if (!this.ctx) {
+            const AudioCtx = window.AudioContext || window.webkitAudioContext;
+            if (AudioCtx) this.ctx = new AudioCtx();
           }
-          bgmStep++;
+          if (this.ctx && this.ctx.state === 'suspended') {
+            this.ctx.resume().catch(() => {});
+          }
+          if (this.bgmEnabled && !this.bgmTimer) this.startBgm();
+        } catch (e) {}
+      },
+      tone(freq, dur, type = 'triangle', vol = 0.08, delay = 0) {
+        if (!this.seEnabled || !this.ctx) return;
+        try {
+          const t = this.ctx.currentTime + delay;
+          const osc = this.ctx.createOscillator();
+          const gain = this.ctx.createGain();
+          osc.type = type;
+          osc.frequency.setValueAtTime(freq, t);
+          gain.gain.setValueAtTime(vol, t);
+          gain.gain.exponentialRampToValueAtTime(0.0001, t + dur);
+          osc.connect(gain);
+          gain.connect(this.ctx.destination);
+          osc.start(t);
+          osc.stop(t + dur + 0.02);
+        } catch (e) {}
+      },
+      play(kind) {
+        if (!this.seEnabled) return;
+        this.unlock();
+        if (kind === 'click') this.tone(520, 0.06, 'sine', 0.07);
+        else if (kind === 'tick') this.tone(760, 0.03, 'square', 0.035);
+        else if (kind === 'place') { this.tone(240, 0.12, 'triangle', 0.12); this.tone(180, 0.18, 'sine', 0.10, 0.04); }
+        else if (kind === 'slurp') { this.tone(320, 0.14, 'sawtooth', 0.04); this.tone(480, 0.14, 'sawtooth', 0.04, 0.12); }
+        else if (kind === 'skill') { this.tone(660, 0.08, 'sine', 0.08); this.tone(880, 0.14, 'sine', 0.08, 0.07); }
+        else if (kind === 'danger') { this.tone(220, 0.16, 'sawtooth', 0.08); this.tone(210, 0.18, 'sawtooth', 0.08, 0.16); }
+        else if (kind === 'bust') { this.tone(140, 0.35, 'sawtooth', 0.14); this.tone(95, 0.45, 'square', 0.12, 0.12); }
+        else if (kind === 'win') { this.tone(523, 0.12, 'triangle', 0.09); this.tone(659, 0.12, 'triangle', 0.09, 0.12); this.tone(784, 0.28, 'triangle', 0.10, 0.24); }
+      },
+      startBgm() {
+        if (this.bgmTimer || !this.bgmEnabled || !this.ctx) return;
+        const notes = [261.6, 293.7, 329.6, 392.0, 329.6, 293.7, 220.0, 261.6];
+        this.bgmTimer = setInterval(() => {
+          if (!this.bgmEnabled || !this.ctx) return;
+          try {
+            const f = notes[this.bgmStep % notes.length];
+            this.bgmStep++;
+            const t = this.ctx.currentTime;
+            const osc = this.ctx.createOscillator();
+            const gain = this.ctx.createGain();
+            osc.type = 'sine';
+            osc.frequency.setValueAtTime(f, t);
+            gain.gain.setValueAtTime(0.022, t);
+            gain.gain.exponentialRampToValueAtTime(0.0001, t + 0.32);
+            osc.connect(gain);
+            gain.connect(this.ctx.destination);
+            osc.start(t);
+            osc.stop(t + 0.35);
+          } catch (e) {}
         }, 420);
+      },
+      stopBgm() {
+        if (this.bgmTimer) { clearInterval(this.bgmTimer); this.bgmTimer = null; }
       }
-
-      function stopBgm() {
-        if (bgmTimer) {
-          clearInterval(bgmTimer);
-          bgmTimer = null;
-        }
-      }
-
-      function syncUI() {
-        const tSe = document.getElementById('toggle-se');
-        const tBgm = document.getElementById('toggle-bgm');
-        const sSe = document.getElementById('slider-se');
-        const sBgm = document.getElementById('slider-bgm');
-        if (!tSe) return;
-        tSe.textContent = prefs.seOn ? 'ON' : 'OFF';
-        tSe.className = `px-3 py-1 rounded-full text-xs font-black border transition ${prefs.seOn ? 'bg-amber-500 text-zinc-950 border-amber-400' : 'bg-zinc-800 text-zinc-400 border-zinc-600'}`;
-        tBgm.textContent = prefs.bgmOn ? 'ON' : 'OFF';
-        tBgm.className = `px-3 py-1 rounded-full text-xs font-black border transition ${prefs.bgmOn ? 'bg-amber-500 text-zinc-950 border-amber-400' : 'bg-zinc-800 text-zinc-400 border-zinc-600'}`;
-        sSe.value = prefs.seVol;
-        sBgm.value = prefs.bgmVol;
-      }
-
-      return {
-        unlock,
-        playSE,
-        syncUI,
-        toggleSE() { prefs.seOn = !prefs.seOn; savePrefs(); syncUI(); },
-        toggleBGM() {
-          prefs.bgmOn = !prefs.bgmOn;
-          if (prefs.bgmOn) { unlock(); startBgm(); } else stopBgm();
-          savePrefs(); syncUI();
-        },
-        setSEVol(v) { prefs.seVol = parseFloat(v); savePrefs(); },
-        setBGMVol(v) { prefs.bgmVol = parseFloat(v); savePrefs(); }
-      };
-    })();
-
-    // 初回操作でAudio有効化
-    window.addEventListener('pointerdown', () => Sound.unlock(), { once: true });
+    };
 
     /* =========================================================================
-       クライアントローカル状態
+       状態変数
     ========================================================================= */
+    let myId = localStorage.getItem('snst_uid') || ('u_' + Math.random().toString(36).slice(2, 10));
+    localStorage.setItem('snst_uid', myId);
     let myProfile = {
-      name: 'ゲスト' + Math.floor(10 + Math.random() * 89),
-      identityId: IDENTITY_PRESETS[Math.floor(Math.random() * IDENTITY_PRESETS.length)].id
+      name: localStorage.getItem('snst_name') || '',
+      identityId: localStorage.getItem('snst_icon') || IDENTITIES[0].id
     };
-    try {
-      const savedProf = localStorage.getItem('marushin_profile');
-      if (savedProf) myProfile = { ...myProfile, ...JSON.parse(savedProf) };
-    } catch (e) {}
 
     let peer = null;
-    let hostConn = null;          // クライアント用：ホストへの接続
-    let clientConns = {};         // ホスト用：peerId -> DataConnection
+    let hostConn = null;
+    let clientConns = {};
     let isHost = false;
-    let myId = '';
+    let isLocalMode = false;
     let currentRoomCode = '';
 
-    // 同期されるゲーム状態（ホストが唯一の情報源）
     let gameState = createEmptyState();
-
-    // 注文UIの一時選択
-    let draftOrder = { menuId: 'ramen', flavorId: 'normal', sizeId: 'medium' };
-    // スキル対象選択モード
-    let activeSkillMode = null; // { skillIndex, skillId, selectedBowlIds: [] }
-    // 自分だけが知っている調査情報（味見センサー）
-    let myRevealedBowls = {}; // bowlId -> { salt, flavorLabel, menuName }
-    // 自分専用のレンゲチェック結果（食卓バナーに残す用）
+    let orderDraft = { sizeId: 'medium', flavorId: 'normal' };
+    let activeSkillIndex = null;
+    let activeSkillTargets = [];
+    let myPrivateIntel = {}; // { [bowlId]: { salt, flavorLabel } }
     let myRengeMessage = '';
+    let rouletteTimer = null;
+    let revealTimers = [];
 
     function createEmptyState() {
       return {
-        phase: 'lobby', // lobby | order | table | reveal | result
+        phase: 'lobby', // lobby | order | roulette | table | reveal | result
         round: 1,
-        players: [], // { id, name, identityId, isBot, isHost, bp, alive, skills:[], ordered:false, connected:true }
-        turnOrder: [], // ラウンドごとにランダム決定される選択順（playerIdの配列）
+        maxBp: DEFAULT_MAX_BP,
+        players: [],
+        turnOrder: [],
         turnPlayerId: null,
-        bowls: [],   // { id, menuId, menuName, flavorId, flavorLabel, sizeId, sizeLabel, salt, peppered, eaten }
-        revealStage: 'slurp', // slurp | gauge
-        revealResults: [],    // { playerId, playerName, identityId, menuName, flavorLabel, sizeLabel, salt, peppered, bpBefore, bpAfter, busted }
-        lastEvent: '食卓のラーメンから1杯を選んで食べましょう！',
-        logs: [],
-        winnerId: null,
-        winnerReason: ''
+        bowls: [],
+        revealResults: [],
+        revealIndex: -1,
+        orders: {},
+        logs: []
       };
     }
 
-    /* =========================================================================
-       ユーティリティ
-    ========================================================================= */
-    function generateRoomCode() {
-      const chars = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
-      let out = '';
-      for (let i = 0; i < 6; i++) out += chars[Math.floor(Math.random() * chars.length)];
-      return out;
+    function escapeHtml(str) {
+      return String(str).replace(/[&<>"']/g, s => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[s]));
     }
 
-    function showToast(msg, type = 'info', duration = 2800) {
-      const container = document.getElementById('toast-container');
-      const el = document.createElement('div');
-      const colors = {
-        info: 'bg-zinc-900/95 border-amber-400/70 text-amber-100',
-        error: 'bg-red-950/95 border-red-400 text-red-100',
-        success: 'bg-emerald-950/95 border-emerald-400 text-emerald-100'
-      };
-      el.className = `px-4 py-2.5 rounded-xl border text-xs sm:text-sm font-bold shadow-xl text-center pop-in ${colors[type] || colors.info}`;
-      el.textContent = msg;
-      container.appendChild(el);
-      setTimeout(() => {
-        el.style.opacity = '0';
-        el.style.transition = 'opacity 0.25s';
-        setTimeout(() => el.remove(), 260);
-      }, duration);
+    function shuffle(arr) {
+      const a = arr.slice();
+      for (let i = a.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [a[i], a[j]] = [a[j], a[i]];
+      }
+      return a;
     }
 
-    function setConnectionStatus(status, text) {
-      const badge = document.getElementById('conn-badge');
-      const dot = document.getElementById('conn-dot');
-      const txt = document.getElementById('conn-text');
-      badge.classList.remove('hidden');
-      badge.classList.add('flex');
-      txt.textContent = text;
-      dot.className = 'w-2 h-2 rounded-full ' + (
-        status === 'online' ? 'bg-emerald-400' :
-        status === 'connecting' ? 'bg-amber-400 animate-pulse' : 'bg-red-500'
-      );
-    }
-
-    function showView(viewId) {
-      ['view-title', 'view-lobby', 'view-game', 'view-result'].forEach(id => {
-        const el = document.getElementById(id);
-        el.classList.add('hidden');
-        el.classList.remove('flex');
-      });
-      const target = document.getElementById(viewId);
-      target.classList.remove('hidden');
-      target.classList.add('flex');
-    }
-
-    function openModal(id) {
-      Sound.playSE('click');
-      document.getElementById(id).classList.remove('hidden');
-    }
-    function closeModal(id) {
-      Sound.playSE('click');
-      document.getElementById(id).classList.add('hidden');
-    }
-
-    function flashScreen(colorClass) {
-      const el = document.getElementById('flash-overlay');
-      el.className = `fixed inset-0 pointer-events-none z-50 transition-opacity duration-200 ${colorClass}`;
-      setTimeout(() => {
-        el.className = 'fixed inset-0 pointer-events-none z-50 transition-opacity duration-300 opacity-0';
-      }, 380);
-    }
-
-    function calcSalt(menuId, flavorId, sizeId) {
-      const m = MENU_ITEMS.find(x => x.id === menuId) || MENU_ITEMS[0];
-      const f = FLAVOR_OPTIONS.find(x => x.id === flavorId) || FLAVOR_OPTIONS[1];
+    function calcSalt(sizeId, flavorId) {
       const s = SIZE_OPTIONS.find(x => x.id === sizeId) || SIZE_OPTIONS[1];
-      return Math.round(m.baseSalt * f.mult * s.mult);
-    }
-
-    function addLog(text) {
-      gameState.logs.unshift(text);
-      if (gameState.logs.length > 25) gameState.logs.length = 25;
+      const f = FLAVOR_OPTIONS.find(x => x.id === flavorId) || FLAVOR_OPTIONS[1];
+      return Math.round(BASE_SALT * s.mult * f.mult);
     }
 
     function getPlayer(id) {
       return gameState.players.find(p => p.id === id);
     }
 
-    function getAlivePlayers() {
-      return gameState.players.filter(p => p.alive);
+    function addLog(msg) {
+      gameState.logs.unshift(msg);
+      if (gameState.logs.length > 30) gameState.logs.length = 30;
     }
 
-    function giveRandomSkill(player) {
-      if (!player || !player.alive || player.skills.length >= MAX_SKILLS) return null;
-      const key = SKILL_KEYS[Math.floor(Math.random() * SKILL_KEYS.length)];
-      player.skills.push(key);
-      return key;
+    function showToast(msg, tone = 'info', duration = 3000) {
+      const box = document.getElementById('toast-container');
+      if (!box) return;
+      const el = document.createElement('div');
+      const cls = tone === 'danger' ? 'bg-red-700 border-amber-300 text-white'
+        : tone === 'success' ? 'bg-emerald-800 border-emerald-300 text-white'
+        : tone === 'skill' ? 'bg-sky-800 border-sky-300 text-white'
+        : 'bg-zinc-900 border-amber-400/70 text-amber-100';
+      el.className = 'px-4 py-2 rounded-xl border text-xs sm:text-sm font-black shadow-xl animate-pop-in text-center ' + cls;
+      el.textContent = msg;
+      box.appendChild(el);
+      setTimeout(() => { el.remove(); }, duration);
+    }
+
+    function renderIdentitySvg(identityId, size = 18) {
+      const id = IDENTITIES.find(x => x.id === identityId) || IDENTITIES[0];
+      const fontSize = Math.max(12, Math.round(size * 0.95));
+      return '<span class="inline-flex items-center justify-center leading-none select-none" style="width:' + size + 'px;height:' + size + 'px;font-size:' + fontSize + 'px;" aria-label="' + escapeHtml(id.label) + '">' + id.emoji + '</span>';
+    }
+
+    function renderBowlSvg(sizeId, picked = false) {
+      const sz = SIZE_OPTIONS.find(x => x.id === sizeId) || SIZE_OPTIONS[1];
+      const bowlColor = picked ? '#52525b' : '#dc2626';
+      return '<svg viewBox="0 0 120 90" style="width:' + sz.scalePx + ';max-width:110px;height:auto;" class="mx-auto block drop-shadow-md" aria-hidden="true">' +
+        '<path d="M10 38h100c0 28-22 44-50 44S10 66 10 38z" fill="' + bowlColor + '" stroke="#18181b" stroke-width="4"/>' +
+        '<ellipse cx="60" cy="38" rx="50" ry="12" fill="#f59e0b" stroke="#18181b" stroke-width="3"/>' +
+        '<path d="M26 38c10 6 24 6 34 0 10 6 24 6 34 0" stroke="#fef08a" stroke-width="4" fill="none" stroke-linecap="round"/>' +
+        '<circle cx="42" cy="36" r="6" fill="#fef3c7" stroke="#92400e" stroke-width="2"/>' +
+        '<circle cx="78" cy="36" r="6" fill="#fde68a" stroke="#78350f" stroke-width="2"/>' +
+        '</svg>';
     }
 
     /* =========================================================================
-       PeerJS 通信制御
+       ネットワーク（PeerJS P2P ＋ ローカル自動フォールバック）
     ========================================================================= */
+    function genRoomCode() {
+      const chars = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
+      let s = '';
+      for (let i = 0; i < 6; i++) s += chars[Math.floor(Math.random() * chars.length)];
+      return s;
+    }
+
     function cleanupPeer() {
-      if (hostConn) { try { hostConn.close(); } catch (e) {} hostConn = null; }
+      if (rouletteTimer) { clearInterval(rouletteTimer); rouletteTimer = null; }
+      revealTimers.forEach(t => clearTimeout(t));
+      revealTimers = [];
       Object.values(clientConns).forEach(c => { try { c.close(); } catch (e) {} });
       clientConns = {};
+      if (hostConn) { try { hostConn.close(); } catch (e) {} hostConn = null; }
       if (peer) { try { peer.destroy(); } catch (e) {} peer = null; }
-      isHost = false;
-      currentRoomCode = '';
-      if (location.hash.startsWith('#room=')) {
-        history.replaceState(null, '', location.pathname + location.search);
+    }
+
+    function initLocalLobby(msg) {
+      cleanupPeer();
+      isLocalMode = true;
+      isHost = true;
+      if (msg) showToast(msg, 'info', 4000);
+      renderAll();
+    }
+
+    function requireTopPlayerName() {
+      const input = document.getElementById('input-top-name');
+      const errEl = document.getElementById('top-error-msg');
+      const name = (input ? input.value : myProfile.name || '').trim().slice(0, 12);
+      if (!name) {
+        if (errEl) {
+          errEl.textContent = 'プレイヤー名を入力してください';
+          errEl.classList.remove('hidden');
+        }
+        if (input) input.focus();
+        showToast('プレイヤー名を入力してください', 'danger');
+        return false;
       }
+      if (errEl) errEl.classList.add('hidden');
+      myProfile.name = name;
+      localStorage.setItem('snst_name', name);
+      return true;
     }
 
     function createRoom() {
+      if (!requireTopPlayerName()) return;
       Sound.unlock();
-      Sound.playSE('click');
+      Sound.play('click');
       cleanupPeer();
-      document.getElementById('title-error').classList.add('hidden');
-      setConnectionStatus('connecting', '部屋作成中...');
-
-      const code = generateRoomCode();
-      currentRoomCode = code;
       isHost = true;
+      isLocalMode = false;
+      currentRoomCode = genRoomCode();
+      gameState = createEmptyState();
+      gameState.players.push({
+        id: myId, name: myProfile.name, identityId: myProfile.identityId,
+        isBot: false, isHost: true, bp: INITIAL_BP, alive: true, skills: [], ordered: false, connected: true
+      });
 
-      // ローカル（オフライン/Canvas制限時）のホスト初期化処理
-      const startLocalHost = (statusLabel, toastMsg) => {
-        myId = 'local-host-' + Date.now();
-        setConnectionStatus('online', statusLabel);
-        gameState = createEmptyState();
-        gameState.players.push({
-          id: myId,
-          name: myProfile.name,
-          identityId: myProfile.identityId,
-          isBot: false,
-          isHost: true,
-          bp: INITIAL_BP,
-          alive: true,
-          skills: [],
-          ordered: false,
-          connected: true
-        });
-        addLog(`ローカルモードでルーム ${code} を作成しました`);
-        if (toastMsg) showToast(toastMsg, 'info');
-        showView('view-lobby');
-        renderAll();
-      };
-
-      // PeerJSが読み込まれていない場合は即ローカルモードへ
       if (typeof Peer === 'undefined') {
-        startLocalHost('ローカルモード', 'オフライン（CPU対戦）モードで開始しました');
+        initLocalLobby('ローカルモードで開始しました（CPU対戦可）');
         return;
       }
 
       try {
-        peer = new Peer(PEER_PREFIX + code);
-      } catch (err) {
-        console.warn('PeerJS WebSocket blocked, falling back to local mode:', err);
-        peer = null;
-        startLocalHost('ローカルモード', 'この環境ではオンライン通信が制限されているため、CPU対戦モードで開始しました');
-        return;
-      }
-
-      peer.on('open', id => {
-        myId = id;
-        setConnectionStatus('online', 'ホスト接続中');
-        try { location.hash = 'room=' + code; } catch (e) {}
-
-        gameState = createEmptyState();
-        gameState.players.push({
-          id: myId,
-          name: myProfile.name,
-          identityId: myProfile.identityId,
-          isBot: false,
-          isHost: true,
-          bp: INITIAL_BP,
-          alive: true,
-          skills: [],
-          ordered: false,
-          connected: true
+        peer = new Peer(PEER_PREFIX + currentRoomCode);
+        peer.on('open', () => {
+          location.hash = 'room=' + currentRoomCode;
+          renderAll();
         });
-        addLog(`ルーム ${code} を作成しました`);
-        showView('view-lobby');
-        renderAll();
-      });
-
-      peer.on('connection', conn => {
-        conn.on('open', () => {
-          if (gameState.players.length >= MAX_PLAYERS) {
-            conn.send({ type: 'ERROR', message: '満室のため参加できません（最大4人）' });
-            setTimeout(() => conn.close(), 200);
-            return;
-          }
-          if (gameState.phase !== 'lobby') {
-            conn.send({ type: 'ERROR', message: 'すでに対戦中のため参加できません' });
-            setTimeout(() => conn.close(), 200);
-            return;
-          }
-          clientConns[conn.peer] = conn;
-        });
-
-        conn.on('data', data => handleHostReceive(conn.peer, data));
-
-        conn.on('close', () => {
-          delete clientConns[conn.peer];
-          const p = getPlayer(conn.peer);
-          if (p) {
-            if (gameState.phase === 'lobby') {
-              gameState.players = gameState.players.filter(x => x.id !== conn.peer);
-              addLog(`${p.name} が退室しました`);
-            } else {
-              p.connected = false;
-              addLog(`${p.name} の接続が切れました`);
+        peer.on('connection', conn => {
+          conn.on('data', data => handleHostReceive(conn, data));
+          conn.on('close', () => {
+            const pid = Object.keys(clientConns).find(k => clientConns[k] === conn);
+            if (pid) {
+              delete clientConns[pid];
+              const p = getPlayer(pid);
+              if (p) p.connected = false;
+              broadcastState();
             }
-            broadcastState();
-          }
+          });
         });
-      });
-
-      peer.on('error', err => {
-        console.warn('Peer error:', err);
-        if (gameState.players.length === 0) {
-          peer = null;
-          startLocalHost('ローカルモード', 'オンライン接続に失敗したため、CPU対戦モードで開始しました');
-        } else {
-          setConnectionStatus('offline', '接続エラー');
-          showTitleError('通信エラーが発生しました。時間を置いて再試行してください。');
-        }
-      });
+        peer.on('error', () => {
+          initLocalLobby('オンライン接続不可のためローカルモードで開きました');
+        });
+      } catch (e) {
+        initLocalLobby('ローカルモードで開始しました（CPU対戦可）');
+      }
+      renderAll();
     }
 
-    function joinRoom(rawCode) {
+    function joinRoom(codeRaw) {
+      if (!requireTopPlayerName()) return;
       Sound.unlock();
-      Sound.playSE('click');
-      const code = (rawCode || '').trim().toUpperCase();
-      if (!code || code.length < 4) {
-        showTitleError('正しいルームコードを入力してください');
+      Sound.play('click');
+      const code = (codeRaw || '').trim().toUpperCase().replace(/[^A-Z0-9]/g, '');
+      const errEl = document.getElementById('top-error-msg');
+      if (!code) {
+        errEl.textContent = 'ルームコードを入力してください';
+        errEl.classList.remove('hidden');
         return;
       }
-
+      errEl.classList.add('hidden');
       cleanupPeer();
-      document.getElementById('title-error').classList.add('hidden');
-      setConnectionStatus('connecting', '入室中...');
-      currentRoomCode = code;
       isHost = false;
+      isLocalMode = false;
+      currentRoomCode = code;
 
       if (typeof Peer === 'undefined') {
-        setConnectionStatus('offline', '通信制限中');
-        showTitleError('この環境ではオンライン参加ができません。「ルームを作成する」からCPU対戦で遊べます。');
+        errEl.textContent = '通信ライブラリを読み込めませんでした。';
+        errEl.classList.remove('hidden');
         return;
       }
 
       try {
         peer = new Peer();
-      } catch (err) {
-        console.warn('PeerJS WebSocket blocked:', err);
-        peer = null;
-        setConnectionStatus('offline', '通信制限中');
-        showTitleError('この環境ではWebSocket通信が制限されています。「ルームを作成する」からCPU対戦で遊べます。');
-        return;
-      }
-
-      peer.on('open', id => {
-        myId = id;
-        const conn = peer.connect(PEER_PREFIX + code, { reliable: true });
-        hostConn = conn;
-
-        const timeout = setTimeout(() => {
-          if (!conn.open) {
-            showTitleError('ルームが見つからないか、ホストが応答しません。コードを確認してください。');
-            setConnectionStatus('offline', '接続失敗');
-            cleanupPeer();
-          }
-        }, 7000);
-
-        conn.on('open', () => {
-          clearTimeout(timeout);
-          setConnectionStatus('online', '参加中');
-          location.hash = 'room=' + code;
-          conn.send({
-            type: 'JOIN',
-            profile: { name: myProfile.name, identityId: myProfile.identityId }
+        peer.on('open', () => {
+          hostConn = peer.connect(PEER_PREFIX + code, { reliable: true });
+          hostConn.on('open', () => {
+            hostConn.send({
+              type: 'JOIN',
+              playerId: myId,
+              name: myProfile.name,
+              identityId: myProfile.identityId
+            });
+          });
+          hostConn.on('data', data => handleClientReceive(data));
+          hostConn.on('close', () => {
+            showToast('ホストとの接続が切れました', 'danger');
+            leaveRoom();
           });
         });
-
-        conn.on('data', data => handleClientReceive(data));
-
-        conn.on('close', () => {
-          showToast('ホストとの接続が切断されました', 'error');
-          setConnectionStatus('offline', '切断');
-          showView('view-title');
+        peer.on('error', () => {
+          errEl.textContent = 'ルームに接続できませんでした。コードを確認してください。';
+          errEl.classList.remove('hidden');
         });
-
-        conn.on('error', () => {
-          clearTimeout(timeout);
-          showTitleError('ルームへの接続に失敗しました。');
-          setConnectionStatus('offline', '接続失敗');
-        });
-      });
-
-      peer.on('error', err => {
-        console.error('Peer error:', err);
-        setConnectionStatus('offline', '接続エラー');
-        showTitleError('ルームが見つかりません。コードを確認してください。');
-      });
+      } catch (e) {
+        errEl.textContent = 'この環境ではオンライン参加できません。';
+        errEl.classList.remove('hidden');
+      }
     }
 
-    function showTitleError(msg) {
-      const box = document.getElementById('title-error');
-      document.getElementById('title-error-text').textContent = msg;
-      box.classList.remove('hidden');
-    }
-
-    function broadcastState(soundEvent = null) {
-      if (!isHost) return;
-      // クライアントに送る状態では、各杯の塩分・濃さは隠蔽しない簡易同期（クライアント側UIで非表示）
-      const payload = { type: 'STATE', state: gameState, soundEvent };
-      Object.values(clientConns).forEach(conn => {
-        if (conn.open) conn.send(payload);
-      });
-      if (soundEvent) Sound.playSE(soundEvent);
+    function leaveRoom() {
+      cleanupPeer();
+      isHost = false;
+      isLocalMode = false;
+      currentRoomCode = '';
+      gameState = createEmptyState();
+      myPrivateIntel = {};
+      myRengeMessage = '';
+      activeSkillIndex = null;
+      activeSkillTargets = [];
+      history.replaceState(null, '', location.pathname + location.search);
       renderAll();
     }
 
-    function sendToHost(action) {
+    function sendToHost(payload) {
       if (isHost) {
-        handleHostReceive(myId, action);
+        handleHostReceive(null, Object.assign({ playerId: myId }, payload));
       } else if (hostConn && hostConn.open) {
-        hostConn.send(action);
+        hostConn.send(Object.assign({ playerId: myId }, payload));
       }
     }
 
-    /* =========================================================================
-       クライアント受信処理
-    ========================================================================= */
-    function handleClientReceive(data) {
-      if (!data) return;
-      if (data.type === 'ERROR') {
-        showTitleError(data.message);
-        cleanupPeer();
-        showView('view-title');
-        return;
-      }
-      if (data.type === 'STATE') {
-        const prevPhase = gameState.phase;
-        gameState = data.state;
-        if (prevPhase !== gameState.phase) {
-          activeSkillMode = null;
-          if (gameState.phase === 'order') {
-            myRevealedBowls = {};
-            myRengeMessage = '';
-          }
-        }
-        if (data.soundEvent) Sound.playSE(data.soundEvent);
-        if (gameState.phase === 'lobby') showView('view-lobby');
-        else if (gameState.phase === 'result') showView('view-result');
-        else showView('view-game');
-        renderAll();
-      }
-      if (data.type === 'PRIVATE_INFO') {
-        if (data.kind === 'sensor') {
-          myRevealedBowls[data.bowlId] = data.info;
-          showToast(`味見結果：${data.info.menuName}（${data.info.flavorLabel} / 塩分 ${data.info.salt}）`, 'success', 4500);
-          renderTablePhase();
-        } else if (data.kind === 'renge') {
-          myRengeMessage = data.message;
-          showToast(data.message, 'info', 5000);
-          renderTablePhase();
-        }
+    function sendToPlayer(playerId, payload) {
+      if (playerId === myId) {
+        handleClientReceive(payload);
+      } else if (clientConns[playerId] && clientConns[playerId].open) {
+        clientConns[playerId].send(payload);
       }
     }
 
-    /* =========================================================================
-       ホスト受信・ゲームロジック（権威サーバー）
-    ========================================================================= */
-    let pendingOrders = {}; // playerId -> { menuId, flavorId, sizeId }
+    function broadcastState(seKind) {
+      if (!isHost) return;
+      const sanitizedBowls = gameState.bowls.map(b => {
+        if (gameState.phase === 'reveal' || gameState.phase === 'result') return b;
+        return {
+          id: b.id, index: b.index, sizeId: b.sizeId, sizeLabel: b.sizeLabel,
+          menuName: b.menuName, pickedBy: b.pickedBy, eaten: b.eaten
+        };
+      });
+      const payload = {
+        type: 'STATE',
+        se: seKind || null,
+        state: Object.assign({}, gameState, { bowls: sanitizedBowls })
+      };
+      handleClientReceive(payload);
+      Object.values(clientConns).forEach(conn => {
+        try { if (conn.open) conn.send(payload); } catch (e) {}
+      });
+    }
 
-    function handleHostReceive(senderId, data) {
-      if (!isHost || !data) return;
+    /* =========================================================================
+       ホスト側ゲーム進行ロジック
+    ========================================================================= */
+    function handleHostReceive(conn, data) {
+      if (!data || !data.type) return;
+      const senderId = data.playerId;
 
       if (data.type === 'JOIN') {
-        if (gameState.players.some(p => p.id === senderId)) return;
-        gameState.players.push({
-          id: senderId,
-          name: (data.profile?.name || 'ゲスト').slice(0, 10),
-          identityId: data.profile?.identityId || IDENTITY_PRESETS[0].id,
-          isBot: false,
-          isHost: false,
-          bp: INITIAL_BP,
-          alive: true,
-          skills: [],
-          ordered: false,
-          connected: true
-        });
-        addLog(`${data.profile?.name || 'ゲスト'} が参加しました`);
+        if (gameState.phase !== 'lobby') {
+          if (conn) conn.send({ type: 'ERROR', message: '対戦が既に開始されています' });
+          return;
+        }
+        const existing = getPlayer(senderId);
+        if (!existing && gameState.players.length >= MAX_PLAYERS) {
+          if (conn) conn.send({ type: 'ERROR', message: '満室です' });
+          return;
+        }
+        if (conn) clientConns[senderId] = conn;
+        if (existing) {
+          existing.name = String(data.name || existing.name).slice(0, 12);
+          existing.identityId = data.identityId || existing.identityId;
+          existing.connected = true;
+        } else {
+          gameState.players.push({
+            id: senderId,
+            name: String(data.name || 'ゲスト').slice(0, 12),
+            identityId: data.identityId || IDENTITIES[gameState.players.length % IDENTITIES.length].id,
+            isBot: false, isHost: false, bp: INITIAL_BP, alive: true, skills: [], ordered: false, connected: true
+          });
+        }
         broadcastState('click');
         return;
       }
@@ -1301,27 +838,44 @@
       if (data.type === 'UPDATE_PROFILE') {
         const p = getPlayer(senderId);
         if (p) {
-          p.name = (data.profile?.name || p.name).slice(0, 10);
-          p.identityId = data.profile?.identityId || p.identityId;
+          p.name = String(data.name || p.name).slice(0, 12);
+          p.identityId = data.identityId || p.identityId;
           broadcastState();
         }
         return;
       }
 
-      if (data.type === 'SUBMIT_ORDER') {
+      if (data.type === 'SET_MAX_BP' && senderId === myId && gameState.phase === 'lobby') {
+        const valid = MAX_BP_OPTIONS.find(o => o.value === Number(data.value));
+        if (valid) {
+          gameState.maxBp = valid.value;
+          addLog('最大血圧を ' + valid.value + '（' + valid.desc + '）に変更しました');
+          broadcastState('click');
+        }
+        return;
+      }
+
+      if (data.type === 'ORDER') {
         if (gameState.phase !== 'order') return;
         const p = getPlayer(senderId);
         if (!p || !p.alive || p.ordered) return;
+        const sizeId = SIZE_OPTIONS.some(x => x.id === data.sizeId) ? data.sizeId : 'medium';
+        const flavorId = FLAVOR_OPTIONS.some(x => x.id === data.flavorId) ? data.flavorId : 'normal';
+        gameState.orders[senderId] = { sizeId, flavorId };
         p.ordered = true;
-        pendingOrders[senderId] = data.order;
-        addLog(`${p.name} が注文を終えました`);
+        broadcastState('click');
         checkAllOrdersComplete();
         return;
       }
 
-      if (data.type === 'EAT_BOWL') {
+      if (data.type === 'PICK_BOWL') {
         if (gameState.phase !== 'table' || gameState.turnPlayerId !== senderId) return;
-        executeEatBowl(senderId, data.bowlId);
+        const bowl = gameState.bowls.find(b => b.id === data.bowlId && !b.pickedBy);
+        if (!bowl) return;
+        bowl.pickedBy = senderId;
+        const p = getPlayer(senderId);
+        addLog((p ? p.name : '客') + ' が ' + (bowl.index + 1) + '番のどんぶり（' + bowl.sizeLabel + '）を選びました');
+        advanceTurn();
         return;
       }
 
@@ -1330,49 +884,47 @@
         executeUseSkill(senderId, data.skillIndex, data.targetIds || []);
         return;
       }
+
+      if (data.type === 'START_GAME' && senderId === myId) startMatch();
+      if (data.type === 'REMATCH' && senderId === myId) startMatch();
+      if (data.type === 'BACK_LOBBY' && senderId === myId) {
+        gameState.phase = 'lobby';
+        gameState.logs = [];
+        broadcastState('click');
+      }
+    }
+
+    function setMaxBp(value) {
+      if (!isHost || gameState.phase !== 'lobby') return;
+      Sound.unlock();
+      sendToHost({ type: 'SET_MAX_BP', value });
     }
 
     function addBot() {
       if (!isHost || gameState.players.length >= MAX_PLAYERS) return;
-      const botNames = ['丸新大将', '都城ボット', '麺スタグラマー', '替玉マシン'];
-      const usedIds = gameState.players.map(p => p.identityId);
-      const preset = IDENTITY_PRESETS.find(x => !usedIds.includes(x.id)) || IDENTITY_PRESETS[gameState.players.length % IDENTITY_PRESETS.length];
-      const botNum = gameState.players.filter(p => p.isBot).length + 1;
+      const usedNames = gameState.players.map(p => p.name);
+      const name = BOT_NAMES.find(n => !usedNames.includes(n)) || ('CPU' + (gameState.players.length + 1));
+      const identity = IDENTITIES[gameState.players.length % IDENTITIES.length].id;
       gameState.players.push({
-        id: 'bot-' + Date.now() + '-' + Math.random().toString(36).slice(2, 6),
-        name: botNames[(botNum - 1) % botNames.length],
-        identityId: preset.id,
-        isBot: true,
-        isHost: false,
-        bp: INITIAL_BP,
-        alive: true,
-        skills: [],
-        ordered: false,
-        connected: true
+        id: 'bot_' + Math.random().toString(36).slice(2, 7),
+        name, identityId: identity, isBot: true, isHost: false,
+        bp: INITIAL_BP, alive: true, skills: [], ordered: false, connected: true
       });
-      addLog(`CPUボットが席に着きました`);
       broadcastState('click');
     }
 
     function removeBot() {
       if (!isHost) return;
-      const idx = [...gameState.players].reverse().findIndex(p => p.isBot);
-      if (idx === -1) return;
-      const realIdx = gameState.players.length - 1 - idx;
-      const removed = gameState.players.splice(realIdx, 1)[0];
-      addLog(`${removed.name} が席を立ちました`);
-      broadcastState('click');
+      const idx = gameState.players.map(p => p.isBot).lastIndexOf(true);
+      if (idx >= 0) {
+        gameState.players.splice(idx, 1);
+        broadcastState('click');
+      }
     }
 
-    function startNewGame() {
-      if (!isHost) return;
-      if (gameState.players.length < 2) {
-        showToast('最低2人必要です（CPUボットを追加してください）', 'error');
-        return;
-      }
+    function startMatch() {
+      if (!isHost || gameState.players.length < 2) return;
       gameState.round = 1;
-      gameState.winnerId = null;
-      gameState.winnerReason = '';
       gameState.logs = [];
       gameState.players.forEach(p => {
         p.bp = INITIAL_BP;
@@ -1380,944 +932,796 @@
         p.skills = [];
         p.ordered = false;
       });
-      myRevealedBowls = {};
-      myRengeMessage = '';
+      addLog('対戦スタート！最大血圧は ' + getMaxBp() + ' です。');
       startOrderPhase();
     }
 
     function startOrderPhase() {
       gameState.phase = 'order';
-      pendingOrders = {};
+      gameState.orders = {};
       gameState.bowls = [];
-      myRevealedBowls = {};
-      myRengeMessage = '';
+      gameState.revealResults = [];
+      gameState.revealIndex = -1;
+      gameState.turnOrder = [];
+      gameState.turnPlayerId = null;
       gameState.players.forEach(p => {
-        p.ordered = false;
-        // 各ラウンド開始時にCPUの注文を自動予約
-        if (p.alive && p.isBot) {
-          setTimeout(() => botPlaceOrder(p.id), 450 + Math.random() * 500);
+        p.ordered = !p.alive;
+        if (p.alive && p.skills.length < MAX_SKILLS) {
+          const sk = SKILL_DEFS[Math.floor(Math.random() * SKILL_DEFS.length)];
+          p.skills.push(sk.id);
         }
       });
-      addLog(`--- 第 ${gameState.round} 巡：注文フェーズ ---`);
-      showView('view-game');
-      broadcastState('order');
-    }
+      myPrivateIntel = {};
+      myRengeMessage = '';
+      activeSkillIndex = null;
+      activeSkillTargets = [];
+      broadcastState('click');
 
-    function botPlaceOrder(botId) {
-      if (!isHost || gameState.phase !== 'order') return;
-      const p = getPlayer(botId);
-      if (!p || !p.alive || p.ordered) return;
-      const menu = MENU_ITEMS[Math.floor(Math.random() * MENU_ITEMS.length)];
-      const flavor = FLAVOR_OPTIONS[Math.floor(Math.random() * FLAVOR_OPTIONS.length)];
-      const size = SIZE_OPTIONS[Math.floor(Math.random() * SIZE_OPTIONS.length)];
-      p.ordered = true;
-      pendingOrders[botId] = { menuId: menu.id, flavorId: flavor.id, sizeId: size.id };
-      checkAllOrdersComplete();
+      // ボットの自動注文
+      gameState.players.filter(p => p.isBot && p.alive).forEach((bot, i) => {
+        setTimeout(() => {
+          if (gameState.phase !== 'order' || bot.ordered) return;
+          const s = SIZE_OPTIONS[Math.floor(Math.random() * SIZE_OPTIONS.length)];
+          const f = FLAVOR_OPTIONS[Math.floor(Math.random() * FLAVOR_OPTIONS.length)];
+          handleHostReceive(null, { type: 'ORDER', playerId: bot.id, sizeId: s.id, flavorId: f.id });
+        }, 500 + i * 250);
+      });
     }
 
     function checkAllOrdersComplete() {
-      const alive = getAlivePlayers();
-      if (alive.every(p => p.ordered)) {
-        // 注文からどんぶり生成＆シャッフル
-        const newBowls = alive.map((p, i) => {
-          const ord = pendingOrders[p.id];
-          const m = MENU_ITEMS.find(x => x.id === ord.menuId) || MENU_ITEMS[0];
-          const f = FLAVOR_OPTIONS.find(x => x.id === ord.flavorId) || FLAVOR_OPTIONS[1];
-          const s = SIZE_OPTIONS.find(x => x.id === ord.sizeId) || SIZE_OPTIONS[1];
-          return {
-            id: `bowl-${gameState.round}-${i}-${Math.random().toString(36).slice(2, 5)}`,
-            menuId: m.id,
-            menuName: m.name,
-            flavorId: f.id,
-            flavorLabel: f.label,
-            sizeId: s.id,
-            sizeLabel: s.label,
-            salt: calcSalt(m.id, f.id, s.id),
-            peppered: false,
-            eaten: false
-          };
-        });
+      const alive = gameState.players.filter(p => p.alive);
+      if (!alive.every(p => p.ordered)) return;
 
-        // 店長からのランダム1杯を追加（2人プレイでも駆け引きを加速）
-        const randMenu = MENU_ITEMS[Math.floor(Math.random() * MENU_ITEMS.length)];
-        const randFlavor = FLAVOR_OPTIONS[Math.floor(Math.random() * FLAVOR_OPTIONS.length)];
-        const randSize = SIZE_OPTIONS[Math.floor(Math.random() * SIZE_OPTIONS.length)];
+      // 注文されたラーメンを集める
+      const newBowls = [];
+      alive.forEach(p => {
+        const ord = gameState.orders[p.id];
+        const s = SIZE_OPTIONS.find(x => x.id === ord.sizeId) || SIZE_OPTIONS[1];
+        const f = FLAVOR_OPTIONS.find(x => x.id === ord.flavorId) || FLAVOR_OPTIONS[1];
         newBowls.push({
-          id: `bowl-${gameState.round}-rand-${Math.random().toString(36).slice(2, 5)}`,
-          menuId: randMenu.id,
-          menuName: randMenu.name,
-          flavorId: randFlavor.id,
-          flavorLabel: randFlavor.label,
-          sizeId: randSize.id,
-          sizeLabel: randSize.label,
-          salt: calcSalt(randMenu.id, randFlavor.id, randSize.id),
-          peppered: false,
+          id: 'b_' + Math.random().toString(36).slice(2, 8),
+          index: 0,
+          menuName: '丸新ラーメン',
+          sizeId: s.id,
+          sizeLabel: s.label,
+          flavorId: f.id,
+          flavorLabel: f.label,
+          salt: calcSalt(s.id, f.id),
+          pickedBy: null,
           eaten: false
-        });
-
-        // Fisher-Yatesシャッフル（どんぶり）
-        for (let i = newBowls.length - 1; i > 0; i--) {
-          const j = Math.floor(Math.random() * (i + 1));
-          [newBowls[i], newBowls[j]] = [newBowls[j], newBowls[i]];
-        }
-
-        // Fisher-Yatesシャッフル（このラウンドの選択順）
-        const orderIds = alive.map(p => p.id);
-        for (let i = orderIds.length - 1; i > 0; i--) {
-          const j = Math.floor(Math.random() * (i + 1));
-          [orderIds[i], orderIds[j]] = [orderIds[j], orderIds[i]];
-        }
-
-        gameState.bowls = newBowls;
-        gameState.turnOrder = orderIds;
-        gameState.phase = 'roulette';
-        gameState.rouletteDone = false;
-        const orderNames = orderIds.map(id => getPlayer(id)?.name || '').filter(Boolean).join(' → ');
-        gameState.lastEvent = `全員の注文＋ランダム1杯の計${newBowls.length}杯が並びました！選択順：${orderNames}`;
-        addLog(`食卓に ${newBowls.length} 杯が並びました（選択順：${orderNames}）`);
-        broadcastState('place');
-
-        // 約2.1秒後にルーレット停止→さらに1.5秒見せてから食卓フェーズへ
-        setTimeout(() => {
-          if (gameState.phase !== 'roulette') return;
-          gameState.rouletteDone = true;
-          broadcastState('order');
-          setTimeout(() => {
-            if (gameState.phase !== 'roulette') return;
-            gameState.phase = 'table';
-            const firstPlayer = getPlayer(orderIds[0]) || alive[0];
-            gameState.turnPlayerId = firstPlayer.id;
-            giveRandomSkill(firstPlayer);
-            broadcastState('place');
-            if (firstPlayer.isBot) {
-              setTimeout(() => botTakeTurn(firstPlayer.id), 950);
-            }
-          }, 1500);
-        }, 2100);
-      } else {
-        broadcastState('click');
-      }
-    }
-
-    function executeEatBowl(playerId, bowlId) {
-      const p = getPlayer(playerId);
-      const b = gameState.bowls.find(x => x.id === bowlId && !x.eaten);
-      if (!p || !b) return;
-
-      b.eaten = true;
-      b.pickedBy = playerId;
-      p.bpBeforeRound = p.bp;
-      const msg = `${p.name} が ${gameState.bowls.findIndex(x => x.id === b.id) + 1}番（${b.sizeLabel}）を選びました！`;
-      gameState.lastEvent = msg;
-      addLog(msg);
-      activeSkillMode = null;
-
-      const remaining = gameState.bowls.filter(x => !x.eaten);
-      if (remaining.length <= 1) {
-        startRevealPhase();
-      } else {
-        advanceTurn('place');
-      }
-    }
-
-    function startRevealPhase() {
-      gameState.phase = 'reveal';
-      gameState.revealStage = 'slurp';
-      gameState.revealResults = [];
-
-      // 選んだラーメンを集計（まだ血圧は画面上ゲージ演出のためにbefore/afterを両方持つ）
-      const pickedBowls = gameState.bowls.filter(b => b.eaten && b.pickedBy);
-      pickedBowls.forEach(b => {
-        const p = getPlayer(b.pickedBy);
-        if (!p) return;
-        const bpBefore = p.bp;
-        const bpAfter = bpBefore + b.salt;
-        const busted = bpAfter > MAX_BP;
-        p.bp = bpAfter;
-        if (busted) p.alive = false;
-
-        gameState.revealResults.push({
-          playerId: p.id,
-          playerName: p.name,
-          identityId: p.identityId,
-          menuName: b.menuName,
-          flavorLabel: b.flavorLabel,
-          sizeLabel: b.sizeLabel,
-          salt: b.salt,
-          peppered: !!b.peppered,
-          bpBefore,
-          bpAfter,
-          busted
         });
       });
 
-      const remaining = gameState.bowls.filter(x => !x.eaten);
-      if (remaining.length === 1) {
-        const lb = remaining[0];
-        addLog(`残り1杯（${lb.menuName}・${lb.sizeLabel}）は食べずに残しました`);
-      }
+      // 厨房から完全ランダムで1杯追加
+      const rs = SIZE_OPTIONS[Math.floor(Math.random() * SIZE_OPTIONS.length)];
+      const rf = FLAVOR_OPTIONS[Math.floor(Math.random() * FLAVOR_OPTIONS.length)];
+      newBowls.push({
+        id: 'b_rand_' + Math.random().toString(36).slice(2, 7),
+        index: 0,
+        menuName: '丸新ラーメン（追加）',
+        sizeId: rs.id,
+        sizeLabel: rs.label,
+        flavorId: rf.id,
+        flavorLabel: rf.label,
+        salt: calcSalt(rs.id, rf.id),
+        pickedBy: null,
+        eaten: false
+      });
 
-      gameState.lastEvent = '全員が選び終わりました！ずずず…と一斉に実食中！';
-      broadcastState('slurp');
+      // シャッフル
+      const shuffled = shuffle(newBowls);
+      shuffled.forEach((b, i) => { b.index = i; });
+      gameState.bowls = shuffled;
 
-      // 少し待ってから結果＆ゲージ上昇を表示
+      // 選択順をランダム決定
+      gameState.turnOrder = shuffle(alive.map(p => p.id));
+      gameState.turnPlayerId = gameState.turnOrder[0];
+
+      // 手番決定ルーレットフェーズへ
+      gameState.phase = 'roulette';
+      addLog('R' + gameState.round + '：厨房からランダム1杯が追加されました！');
+      broadcastState('place');
+
       setTimeout(() => {
-        if (gameState.phase !== 'reveal') return;
-        gameState.revealStage = 'gauge';
-        gameState.revealIndex = 0; // 1杯目から順に表示
-        const total = gameState.revealResults.length;
-
-        const revealNext = () => {
-          if (gameState.phase !== 'reveal') return;
-          const r = gameState.revealResults[gameState.revealIndex];
-          if (r) {
-            addLog(`${r.playerName}：${r.menuName}（${r.sizeLabel}・${r.flavorLabel}）塩分+${r.salt} → BP ${r.bpAfter}${r.busted ? '【塩分過多!!】' : ''}`);
-            const se = r.busted ? 'bust' : (r.bpAfter >= MAX_BP - 20 ? 'danger' : 'place');
-            broadcastState(se);
-          }
-
-          gameState.revealIndex++;
-          if (gameState.revealIndex < total) {
-            // 次の1杯まで「ドン！！」の間を置く
-            setTimeout(revealNext, 1100);
-          } else {
-            // 全員表示し終えたら勝敗判定または次の注文フェーズへ（ワイワイ話す用に5秒待機）
-            setTimeout(() => {
-              if (gameState.phase !== 'reveal') return;
-              if (checkGameEnd()) return;
-              gameState.round++;
-              startOrderPhase();
-            }, 5000);
-          }
-        };
-
-        revealNext();
-      }, 1300);
+        if (!isHost || gameState.phase !== 'roulette') return;
+        gameState.phase = 'table';
+        const orderNames = gameState.turnOrder.map(id => {
+          const p = getPlayer(id);
+          return p ? p.name : '?';
+        }).join(' → ');
+        addLog('選択順：' + orderNames);
+        broadcastState('skill');
+        maybeBotTurn();
+      }, 2400);
     }
 
     function executeUseSkill(playerId, skillIndex, targetIds) {
       const p = getPlayer(playerId);
       if (!p || !p.skills[skillIndex]) return;
       const skillId = p.skills[skillIndex];
+      const def = SKILL_DEFS.find(x => x.id === skillId);
+      if (!def) return;
 
       if (skillId === 'water') {
         p.skills.splice(skillIndex, 1);
         const before = p.bp;
-        p.bp = Math.max(INITIAL_BP - 15, p.bp - 15);
-        const msg = `${p.name} が「お冷（水）」を飲んだ！ 血圧 ${before} → ${p.bp}`;
-        gameState.lastEvent = msg;
-        addLog(msg);
-        broadcastState('skill');
-        return;
-      }
-
-      if (skillId === 'pepper') {
-        const b = gameState.bowls.find(x => x.id === targetIds[0] && !x.eaten);
-        if (!b) return;
-        p.skills.splice(skillIndex, 1);
-        b.salt += 20;
-        b.peppered = true;
-        const msg = `${p.name} が1杯に「こしょう」を大量投入した！（塩分 +20）`;
-        gameState.lastEvent = msg;
-        addLog(msg);
-        activeSkillMode = null;
+        p.bp = Math.max(90, p.bp - 15);
+        addLog(p.name + ' が「お冷（水）」を飲んだ！（BP ' + before + ' → ' + p.bp + '）');
         broadcastState('skill');
         return;
       }
 
       if (skillId === 'sensor') {
-        const b = gameState.bowls.find(x => x.id === targetIds[0] && !x.eaten);
+        const b = gameState.bowls.find(x => x.id === targetIds[0] && !x.pickedBy);
         if (!b) return;
         p.skills.splice(skillIndex, 1);
-        const info = { menuName: b.menuName, flavorLabel: b.flavorLabel, salt: b.salt };
-        if (playerId === myId) {
-          myRevealedBowls[b.id] = info;
-          showToast(`味見結果：${info.menuName}（${info.flavorLabel} / 塩分 ${info.salt}）`, 'success', 4500);
-        } else if (clientConns[playerId]?.open) {
-          clientConns[playerId].send({ type: 'PRIVATE_INFO', kind: 'sensor', bowlId: b.id, info });
-        }
-        addLog(`${p.name} が「味見センサー」を使った`);
-        activeSkillMode = null;
+        addLog(p.name + ' が「味見センサー」を使用した！');
+        sendToPlayer(playerId, {
+          type: 'PRIVATE_INFO',
+          kind: 'sensor',
+          bowlId: b.id,
+          salt: b.salt,
+          flavorLabel: b.flavorLabel,
+          message: '【味見センサー】' + (b.index + 1) + '番：' + b.flavorLabel + '（塩分 +' + b.salt + '）'
+        });
         broadcastState('skill');
+        return;
+      }
+
+      if (skillId === 'pepper') {
+        const b = gameState.bowls.find(x => x.id === targetIds[0] && !x.pickedBy);
+        if (!b) return;
+        p.skills.splice(skillIndex, 1);
+        b.salt += 20;
+        addLog(p.name + ' が ' + (b.index + 1) + '番に「こしょう」を投入した！');
+        broadcastState('danger');
         return;
       }
 
       if (skillId === 'renge') {
-        const b1 = gameState.bowls.find(x => x.id === targetIds[0] && !x.eaten);
-        const b2 = gameState.bowls.find(x => x.id === targetIds[1] && !x.eaten);
+        const b1 = gameState.bowls.find(x => x.id === targetIds[0] && !x.pickedBy);
+        const b2 = gameState.bowls.find(x => x.id === targetIds[1] && !x.pickedBy);
         if (!b1 || !b2 || b1.id === b2.id) return;
         p.skills.splice(skillIndex, 1);
-        const idx1 = gameState.bowls.findIndex(x => x.id === b1.id) + 1;
-        const idx2 = gameState.bowls.findIndex(x => x.id === b2.id) + 1;
-        const msg = b1.salt === b2.salt
-          ? `れんげチェック結果：${idx1}番と${idx2}番は同じ塩分です`
-          : `れんげチェック結果：${b1.salt > b2.salt ? idx1 : idx2}番の方が塩分が高い！`;
-        if (playerId === myId) {
-          myRengeMessage = msg;
-          showToast(msg, 'info', 5000);
-        } else if (clientConns[playerId]?.open) {
-          clientConns[playerId].send({ type: 'PRIVATE_INFO', kind: 'renge', message: msg });
+        let msg = '';
+        if (b1.salt === b2.salt) msg = '【れんげチェック】' + (b1.index + 1) + '番と' + (b2.index + 1) + '番は同じ塩分！';
+        else {
+          const high = b1.salt > b2.salt ? b1 : b2;
+          const low = b1.salt > b2.salt ? b2 : b1;
+          msg = '【れんげチェック】' + (high.index + 1) + '番の方が ' + (low.index + 1) + '番より塩分が高い！';
         }
-        addLog(`${p.name} が「れんげチェック」を使った`);
-        activeSkillMode = null;
+        addLog(p.name + ' が「れんげチェック」を使用した！');
+        sendToPlayer(playerId, { type: 'PRIVATE_INFO', kind: 'renge', message: msg });
         broadcastState('skill');
-        return;
       }
     }
 
-    function advanceTurn(soundEv) {
-      const alive = getAlivePlayers();
-      if (alive.length <= 1) {
-        checkGameEnd();
+    function advanceTurn() {
+      const remaining = gameState.bowls.filter(b => !b.pickedBy);
+      const nextPlayerId = gameState.turnOrder.find(id => {
+        const p = getPlayer(id);
+        return p && p.alive && !gameState.bowls.some(b => b.pickedBy === id);
+      });
+
+      if (!nextPlayerId || remaining.length <= 1) {
+        startRevealPhase();
         return;
       }
-      // ランダム決定された turnOrder に従って次の生存プレイヤーへ
-      const orderedAliveIds = (gameState.turnOrder || []).filter(id => alive.some(p => p.id === id));
-      const useOrder = orderedAliveIds.length > 0 ? orderedAliveIds : alive.map(p => p.id);
-      const curIdx = useOrder.indexOf(gameState.turnPlayerId);
-      const nextId = useOrder[(curIdx + 1) % useOrder.length];
-      const next = getPlayer(nextId) || alive[0];
-      gameState.turnPlayerId = next.id;
-      const got = giveRandomSkill(next);
-      if (got) addLog(`${next.name} はスキル「${SKILL_DEFS[got].name}」を獲得`);
-      broadcastState(soundEv);
-
-      if (next.isBot) {
-        setTimeout(() => botTakeTurn(next.id), 950);
-      }
+      gameState.turnPlayerId = nextPlayerId;
+      broadcastState('place');
+      maybeBotTurn();
     }
 
-    function botTakeTurn(botId) {
-      if (!isHost || gameState.phase !== 'table' || gameState.turnPlayerId !== botId) return;
-      const bot = getPlayer(botId);
-      if (!bot || !bot.alive) return;
-
-      // 血圧が高い時にお冷を持っていれば使う
-      const waterIdx = bot.skills.indexOf('water');
-      if (waterIdx !== -1 && bot.bp >= 145) {
-        executeUseSkill(botId, waterIdx, []);
-        setTimeout(() => botTakeTurn(botId), 700);
-        return;
-      }
-
-      const uneaten = gameState.bowls.filter(b => !b.eaten);
-      if (uneaten.length === 0) return;
-      const pick = uneaten[Math.floor(Math.random() * uneaten.length)];
-      executeEatBowl(botId, pick.id);
+    function maybeBotTurn() {
+      if (!isHost || gameState.phase !== 'table') return;
+      const cur = getPlayer(gameState.turnPlayerId);
+      if (!cur || !cur.isBot || !cur.alive) return;
+      setTimeout(() => {
+        if (gameState.phase !== 'table' || gameState.turnPlayerId !== cur.id) return;
+        const available = gameState.bowls.filter(b => !b.pickedBy);
+        if (available.length === 0) return;
+        const pick = available[Math.floor(Math.random() * available.length)];
+        handleHostReceive(null, { type: 'PICK_BOWL', playerId: cur.id, bowlId: pick.id });
+      }, 850);
     }
 
-    function checkGameEnd() {
-      const alive = getAlivePlayers();
-      if (alive.length === 1) {
-        gameState.phase = 'result';
-        gameState.winnerId = alive[0].id;
-        gameState.winnerReason = '最後まで生き残りました！';
-        showView('view-result');
-        broadcastState('win');
-        return true;
-      }
-      if (alive.length === 0) {
-        const sorted = [...gameState.players].sort((a, b) => a.bp - b.bp);
-        gameState.phase = 'result';
-        gameState.winnerId = sorted[0].id;
-        gameState.winnerReason = '全員失格のため、最も血圧が低かったプレイヤーの勝利！';
-        showView('view-result');
-        broadcastState('win');
-        return true;
-      }
-      return false;
+    function startRevealPhase() {
+      gameState.phase = 'reveal';
+      gameState.revealIndex = -1;
+      const pickedBowls = gameState.bowls.filter(b => b.pickedBy);
+      const results = [];
+
+      pickedBowls.forEach(b => {
+        const p = getPlayer(b.pickedBy);
+        if (!p) return;
+        const bpBefore = p.bp;
+        const bpAfter = bpBefore + b.salt;
+        const busted = bpAfter > getMaxBp();
+        p.bp = bpAfter;
+        if (busted) p.alive = false;
+        results.push({
+          playerId: p.id,
+          playerName: p.name,
+          identityId: p.identityId,
+          bowlIndex: b.index,
+          menuName: b.menuName,
+          sizeLabel: b.sizeLabel,
+          flavorLabel: b.flavorLabel,
+          salt: b.salt,
+          bpBefore,
+          bpAfter,
+          busted
+        });
+      });
+
+      gameState.revealResults = results;
+      broadcastState('slurp');
+
+      // 「ずずず…」の溜めのあと、1杯ずつ「ドン！！ドン！！」と発表
+      revealTimers.forEach(t => clearTimeout(t));
+      revealTimers = [];
+
+      results.forEach((r, idx) => {
+        const t = setTimeout(() => {
+          if (!isHost || gameState.phase !== 'reveal') return;
+          gameState.revealIndex = idx;
+          addLog(r.playerName + '：' + r.menuName + '（' + r.sizeLabel + '・' + r.flavorLabel + '）塩分+' + r.salt + ' → BP ' + r.bpAfter + (r.busted ? '【塩分過多!!】' : ''));
+          const se = r.busted ? 'bust' : (r.bpAfter >= getMaxBp() - 20 ? 'danger' : 'place');
+          broadcastState(se);
+        }, 1400 + idx * 1150);
+        revealTimers.push(t);
+      });
+
+      // 全員発表し終わってから5秒待って次のラウンドまたは決着へ
+      const finishAt = 1400 + results.length * 1150 + 5000;
+      const tEnd = setTimeout(() => {
+        if (!isHost || gameState.phase !== 'reveal') return;
+        const alive = gameState.players.filter(p => p.alive);
+        if (alive.length <= 1) {
+          gameState.phase = 'result';
+          broadcastState('win');
+        } else {
+          gameState.round += 1;
+          startOrderPhase();
+        }
+      }, finishAt);
+      revealTimers.push(tEnd);
     }
 
     /* =========================================================================
-       UI レンダリング
+       クライアント受信
+    ========================================================================= */
+    function handleClientReceive(data) {
+      if (!data) return;
+      if (data.type === 'ERROR') {
+        showToast(data.message || 'エラーが発生しました', 'danger');
+        return;
+      }
+      if (data.type === 'PRIVATE_INFO') {
+        if (data.kind === 'sensor' && data.bowlId) {
+          myPrivateIntel[data.bowlId] = { salt: data.salt, flavorLabel: data.flavorLabel };
+        }
+        if (data.kind === 'renge') {
+          myRengeMessage = data.message || '';
+        }
+        showToast(data.message || '', 'skill', 5000);
+        Sound.play('skill');
+        if (gameState.phase === 'table') {
+          renderTablePhase();
+          setTimeout(() => { if (gameState.phase === 'table') renderTablePhase(); }, 150);
+        }
+        return;
+      }
+      if (data.type === 'STATE' && data.state) {
+        const prevPhase = gameState.phase;
+        gameState = data.state;
+        if (data.se) Sound.play(data.se);
+        if (prevPhase !== gameState.phase && gameState.phase === 'roulette') {
+          startRouletteAnimation();
+        }
+        renderAll();
+      }
+    }
+
+    /* =========================================================================
+       描画ロジック
     ========================================================================= */
     function renderAll() {
-      // ヘッダーとタイトル画面のプロフィール表示
-      document.getElementById('header-player-badge').innerHTML = getIdentitySvg(myProfile.identityId, 'w-4 h-4');
-      document.getElementById('title-my-icon').innerHTML = getIdentitySvg(myProfile.identityId, 'w-6 h-6');
-      document.getElementById('title-my-name').textContent = myProfile.name;
+      // ヘッダープロフィール
+      document.getElementById('header-id-icon').innerHTML = renderIdentitySvg(myProfile.identityId, 16);
+      document.getElementById('header-player-name').textContent = myProfile.name || '名前未設定';
 
+      // ビュー切替
+      const inRoom = Boolean(currentRoomCode);
+      document.getElementById('view-top').classList.toggle('hidden', inRoom);
+      document.getElementById('view-lobby').classList.toggle('hidden', !(inRoom && gameState.phase === 'lobby'));
+      document.getElementById('view-game').classList.toggle('hidden', !(inRoom && ['order', 'roulette', 'table', 'reveal'].includes(gameState.phase)));
+      document.getElementById('view-result').classList.toggle('hidden', !(inRoom && gameState.phase === 'result'));
+
+      if (!inRoom) return;
       if (gameState.phase === 'lobby') renderLobby();
-      else if (gameState.phase === 'order' || gameState.phase === 'table' || gameState.phase === 'reveal' || gameState.phase === 'roulette') renderGame();
       else if (gameState.phase === 'result') renderResult();
+      else renderGame();
     }
 
     function renderLobby() {
       document.getElementById('lobby-room-code').textContent = currentRoomCode;
-      const grid = document.getElementById('lobby-players-grid');
-      grid.innerHTML = '';
+      const badge = document.getElementById('lobby-mode-badge');
+      badge.textContent = isLocalMode ? 'ローカル(CPU対戦)' : 'オンライン';
 
-      for (let i = 0; i < MAX_PLAYERS; i++) {
-        const p = gameState.players[i];
-        const card = document.createElement('div');
-        if (p) {
-          card.className = `rounded-xl p-3.5 border flex items-center gap-3 min-h-[72px] ${p.id === myId ? 'bg-amber-500/15 border-amber-400/70' : 'bg-black/45 border-white/10'}`;
-          card.innerHTML = `
-            <div class="w-10 h-10 rounded-full bg-zinc-900 border border-white/20 flex items-center justify-center shrink-0">
-              ${getIdentitySvg(p.identityId, 'w-6 h-6')}
-            </div>
-            <div class="min-w-0 flex-1">
-              <div class="text-sm font-black text-white truncate">${escapeHtml(p.name)}</div>
-              <div class="flex items-center gap-1.5 mt-0.5">
-                ${p.isHost ? '<span class="px-1.5 py-0.5 rounded bg-red-900/90 text-amber-200 text-[10px] font-bold">ホスト</span>' : ''}
-                ${p.isBot ? '<span class="px-1.5 py-0.5 rounded bg-zinc-700 text-zinc-200 text-[10px] font-bold">CPU</span>' : ''}
-                ${p.id === myId ? '<span class="px-1.5 py-0.5 rounded bg-amber-500 text-zinc-950 text-[10px] font-black">あなた</span>' : ''}
-              </div>
-            </div>
-          `;
-        } else {
-          card.className = 'rounded-xl p-3.5 border border-dashed border-zinc-700 bg-black/25 flex items-center justify-center text-xs font-bold text-zinc-500 min-h-[72px]';
-          card.textContent = '空席';
-        }
-        grid.appendChild(card);
-      }
+      const grid = document.getElementById('lobby-players-grid');
+      grid.innerHTML = gameState.players.map(p => {
+        const hostTag = p.isHost ? '<span class="text-[9px] bg-amber-500 text-zinc-950 font-black px-1.5 py-0.5 rounded">HOST</span>' : '';
+        const botTag = p.isBot ? '<span class="text-[9px] bg-zinc-700 text-zinc-200 font-bold px-1.5 py-0.5 rounded">CPU</span>' : '';
+        return '<div class="flex items-center justify-between gap-2 bg-black/40 border border-white/10 rounded-xl px-3 py-2.5">' +
+          '<div class="flex items-center gap-2 min-w-0">' +
+            renderIdentitySvg(p.identityId, 20) +
+            '<span class="font-bold text-sm text-white truncate">' + escapeHtml(p.name) + '</span>' +
+          '</div>' +
+          '<div class="flex items-center gap-1 shrink-0">' + hostTag + botTag + '</div>' +
+        '</div>';
+      }).join('');
 
       document.getElementById('lobby-host-controls').classList.toggle('hidden', !isHost);
       document.getElementById('lobby-client-wait').classList.toggle('hidden', isHost);
       document.getElementById('btn-add-bot').disabled = gameState.players.length >= MAX_PLAYERS;
       document.getElementById('btn-remove-bot').disabled = !gameState.players.some(p => p.isBot);
       document.getElementById('btn-start-game').disabled = gameState.players.length < 2;
+
+      // 最大血圧（脱落ライン）の選択肢描画
+      const curMaxBp = getMaxBp();
+      const curOpt = MAX_BP_OPTIONS.find(o => o.value === curMaxBp) || MAX_BP_OPTIONS[2];
+      const maxBpLabel = document.getElementById('lobby-max-bp-label');
+      if (maxBpLabel) maxBpLabel.textContent = curOpt.value + ' mmHg（' + curOpt.desc + '）';
+      const maxBpBox = document.getElementById('lobby-max-bp-options');
+      if (maxBpBox) {
+        maxBpBox.innerHTML = MAX_BP_OPTIONS.map(o => {
+          const active = o.value === curMaxBp;
+          const disAttr = !isHost ? 'disabled' : '';
+          const btnCls = active
+            ? 'bg-red-600 text-white border-amber-300 font-black shadow'
+            : 'bg-zinc-900/90 text-zinc-200 border-zinc-700 hover:border-amber-400/60';
+          const stateCls = !isHost ? 'cursor-default opacity-80' : 'active:scale-95';
+          const descCls = active ? 'text-amber-200' : 'text-zinc-400';
+          return '<button type="button" ' + disAttr + ' onclick="setMaxBp(' + o.value + ')" class="rounded-lg px-2 py-2 border text-center transition ' + btnCls + ' ' + stateCls + '">' +
+            '<div class="font-mono text-sm sm:text-base font-black leading-tight">' + o.label + '</div>' +
+            '<div class="text-[9px] leading-tight mt-0.5 ' + descCls + '">' + escapeHtml(o.desc) + '</div>' +
+            '</button>';
+        }).join('');
+      }
     }
 
     function renderGame() {
-      document.getElementById('game-round').textContent = gameState.round;
-      document.getElementById('game-phase-badge').textContent =
-        gameState.phase === 'order' ? '注文フェーズ（全員同時）' :
-        gameState.phase === 'roulette' ? '手番決定ルーレット' :
-        gameState.phase === 'reveal' ? '実食・結果発表' :
-        '食卓フェーズ（ロシアンルーレット）';
+      document.getElementById('game-round-badge').textContent = 'R' + gameState.round;
+      const titles = { order: '注文フェーズ', roulette: '手番ルーレット', table: '食卓フェーズ', reveal: '実食・結果発表' };
+      document.getElementById('game-phase-title').textContent = titles[gameState.phase] || '';
 
-      const turnInd = document.getElementById('game-turn-indicator');
-      if (gameState.phase === 'table') {
-        const tp = getPlayer(gameState.turnPlayerId);
-        if (tp) {
-          turnInd.innerHTML = `${getIdentitySvg(tp.identityId, 'w-4 h-4')}<span>${escapeHtml(tp.name)} のターン${tp.id === myId ? '（あなた）' : ''}</span>`;
-        }
-      } else if (gameState.phase === 'roulette') {
-        turnInd.textContent = gameState.rouletteDone ? '順番決定！' : 'ルーレット回転中…';
-      } else if (gameState.phase === 'reveal') {
-        turnInd.textContent = gameState.revealStage === 'slurp' ? 'ずずず…実食中' : '血圧ゲージ上昇中！';
-      } else {
-        turnInd.textContent = '各自の注文を入力中';
-      }
+      const curTurn = getPlayer(gameState.turnPlayerId);
+      const statusEl = document.getElementById('game-status-note');
+      if (gameState.phase === 'order') statusEl.textContent = 'サイズと味の濃さを決めて注文！';
+      else if (gameState.phase === 'roulette') statusEl.textContent = '選択順をランダム決定中...';
+      else if (gameState.phase === 'table') statusEl.textContent = curTurn ? (curTurn.name + ' の選択ターン') : '';
+      else if (gameState.phase === 'reveal') statusEl.textContent = '全員の結果を確認中...';
 
       // プレイヤー血圧バー
       const bar = document.getElementById('game-players-bar');
-      bar.innerHTML = gameState.players.map(p => {
-        const pct = Math.min(100, Math.max(0, Math.round(((p.bp - 90) / (MAX_BP - 90)) * 100)));
-        const isTurn = gameState.phase === 'table' && gameState.turnPlayerId === p.id;
-        const barColor = !p.alive ? 'bg-zinc-600' : p.bp >= 160 ? 'bg-red-500' : p.bp >= 140 ? 'bg-amber-500' : 'bg-emerald-500';
-        return `
-          <div class="panel rounded-xl p-2.5 sm:p-3 flex flex-col gap-1.5 transition ${isTurn ? 'ring-2 ring-amber-400 bg-amber-950/35' : ''} ${!p.alive ? 'opacity-50 grayscale' : ''}">
-            <div class="flex items-center justify-between gap-1.5">
-              <div class="flex items-center gap-1.5 min-w-0">
-                ${getIdentitySvg(p.identityId, 'w-4 h-4')}
-                <span class="text-xs sm:text-sm font-black text-white truncate">${escapeHtml(p.name)}</span>
-              </div>
-              <span class="text-[10px] font-bold ${!p.alive ? 'text-red-400' : p.ordered && gameState.phase === 'order' ? 'text-emerald-400' : 'text-zinc-400'} shrink-0">
-                ${!p.alive ? '塩分過多!!' : (gameState.phase === 'order' ? (p.ordered ? '注文済' : '選択中') : `スキル${p.skills.length}`)}
-              </span>
-            </div>
-            <div class="flex items-baseline justify-between text-xs">
-              <span class="text-zinc-400 text-[10px] font-bold">血圧(BP)</span>
-              <span class="font-mono font-black ${p.bp >= 160 ? 'text-red-400' : 'text-amber-100'}">${p.bp} <span class="text-[10px] text-zinc-500">/ ${MAX_BP}</span></span>
-            </div>
-            <div class="w-full h-2.5 rounded-full bg-zinc-900 overflow-hidden border border-white/10">
-              <div class="h-full ${barColor} transition-all duration-300" style="width:${pct}%"></div>
-            </div>
-          </div>
-        `;
-      }).join('');
+      const curMaxBp = getMaxBp();
+      if (bar) {
+        bar.innerHTML = gameState.players.map(p => {
+          const pct = Math.min(100, Math.max(0, Math.round(((p.bp - 90) / (curMaxBp - 90)) * 100)));
+          const isTurn = gameState.phase === 'table' && gameState.turnPlayerId === p.id;
+          const barColor = !p.alive ? 'bg-zinc-600' : p.bp >= curMaxBp - 20 ? 'bg-red-500' : p.bp >= curMaxBp - 40 ? 'bg-amber-500' : 'bg-emerald-500';
+          const textCls = p.bp >= curMaxBp - 20 ? 'text-red-400' : 'text-amber-100';
+          const turnCls = isTurn ? 'ring-2 ring-amber-400 bg-red-950/60' : 'bg-black/40 border-white/10';
+          const deadCls = !p.alive ? 'opacity-55' : '';
+          return '<div class="rounded-xl p-2 border transition ' + turnCls + ' ' + deadCls + '">' +
+            '<div class="flex items-center justify-between gap-1 mb-1">' +
+              '<div class="flex items-center gap-1.5 min-w-0">' +
+                '<span class="shrink-0">' + renderIdentitySvg(p.identityId, 16) + '</span>' +
+                '<span class="text-xs font-bold truncate text-white">' + escapeHtml(p.name) + '</span>' +
+              '</div>' +
+              (!p.alive ? '<span class="text-[9px] font-black bg-red-700 text-amber-200 px-1.5 py-0.5 rounded shrink-0">塩分過多!!</span>' : '') +
+            '</div>' +
+            '<div class="flex items-baseline justify-between text-xs">' +
+              '<span class="text-zinc-400 text-[10px] font-bold">血圧(BP)</span>' +
+              '<span class="font-mono font-black ' + textCls + '">' + p.bp + ' <span class="text-[10px] text-zinc-500">/ ' + curMaxBp + '</span></span>' +
+            '</div>' +
+            '<div class="w-full h-1.5 bg-zinc-800 rounded-full overflow-hidden mt-1">' +
+              '<div class="h-full ' + barColor + ' transition-all duration-500" style="width:' + pct + '%"></div>' +
+            '</div>' +
+          '</div>';
+        }).join('');
+      }
 
-      // フェーズ切替
-      const isOrder = gameState.phase === 'order';
-      const isRoulette = gameState.phase === 'roulette';
-      const isReveal = gameState.phase === 'reveal';
-      document.getElementById('phase-order').classList.toggle('hidden', !isOrder);
-      document.getElementById('phase-order').classList.toggle('flex', isOrder);
-      document.getElementById('phase-roulette').classList.toggle('hidden', !isRoulette);
-      document.getElementById('phase-roulette').classList.toggle('flex', isRoulette);
-      document.getElementById('phase-table').classList.toggle('hidden', isOrder || isReveal || isRoulette);
-      document.getElementById('phase-table').classList.toggle('flex', !isOrder && !isReveal && !isRoulette);
-      document.getElementById('phase-reveal').classList.toggle('hidden', !isReveal);
-      document.getElementById('phase-reveal').classList.toggle('flex', isReveal);
+      document.getElementById('phase-order').classList.toggle('hidden', gameState.phase !== 'order');
+      document.getElementById('phase-roulette').classList.toggle('hidden', gameState.phase !== 'roulette');
+      document.getElementById('phase-table').classList.toggle('hidden', gameState.phase !== 'table');
+      document.getElementById('phase-reveal').classList.toggle('hidden', gameState.phase !== 'reveal');
 
-      if (isOrder) renderOrderPhase();
-      else if (isRoulette) renderRoulettePhase();
-      else if (isReveal) renderRevealPhase();
-      else renderTablePhase();
+      if (gameState.phase === 'order') renderOrderPhase();
+      else if (gameState.phase === 'table') renderTablePhase();
+      else if (gameState.phase === 'reveal') renderRevealPhase();
 
-      renderSkills();
-
-      // ログ
       const logEl = document.getElementById('game-log');
       if (logEl) {
-        logEl.innerHTML = gameState.logs.map(l => `<div class="border-b border-white/5 pb-0.5 leading-snug">${escapeHtml(l)}</div>`).join('');
+        logEl.innerHTML = gameState.logs.map(l => '<div>&gt; ' + escapeHtml(l) + '</div>').join('');
       }
     }
 
     function renderOrderPhase() {
       const me = getPlayer(myId);
-      const alreadyOrdered = !!(me && me.ordered);
-      document.getElementById('order-controls').classList.toggle('hidden', alreadyOrdered);
-      document.getElementById('btn-submit-order').classList.toggle('hidden', alreadyOrdered);
-      document.getElementById('order-waiting-msg').classList.toggle('hidden', !alreadyOrdered);
+      const done = !me || !me.alive || me.ordered;
+      document.getElementById('order-controls').classList.toggle('hidden', done);
+      document.getElementById('btn-submit-order').classList.toggle('hidden', done);
+      document.getElementById('order-wait-msg').classList.toggle('hidden', !done);
 
-      const flavorBox = document.getElementById('flavor-options');
-      flavorBox.innerHTML = FLAVOR_OPTIONS.map(f => {
-        const active = draftOrder.flavorId === f.id;
-        return `
-          <button type="button" onclick="draftOrder.flavorId='${f.id}';Sound.playSE('click');renderOrderPhase();"
-            class="w-full px-3 py-2 rounded-lg border text-left transition flex items-center justify-between ${active ? 'bg-red-600 text-white border-amber-300 font-black' : 'bg-zinc-900/90 text-zinc-200 border-zinc-700 hover:border-amber-400/60'}">
-            <span class="text-xs sm:text-sm">${escapeHtml(f.label)}</span>
-            <span class="text-[10px] font-mono ${active ? 'text-amber-200' : 'text-zinc-400'}">${escapeHtml(f.desc)}</span>
-          </button>
-        `;
+      document.getElementById('order-size-grid').innerHTML = SIZE_OPTIONS.map(s => {
+        const active = orderDraft.sizeId === s.id;
+        return '<button type="button" onclick="selectOrderSize(\'' + s.id + '\')" class="rounded-xl p-2 border text-center transition ' +
+          (active ? 'bg-amber-500 text-zinc-950 border-white font-black shadow' : 'bg-zinc-900 text-zinc-200 border-zinc-700 hover:border-amber-400/60') + '">' +
+          renderBowlSvg(s.id, false) +
+          '<div class="text-xs font-black mt-1">' + s.label + '</div>' +
+          '<div class="text-[9px] font-mono opacity-80">×' + s.mult.toFixed(2) + '</div>' +
+          '</button>';
       }).join('');
 
-      const sizeBox = document.getElementById('size-options');
-      sizeBox.innerHTML = SIZE_OPTIONS.map(s => {
-        const active = draftOrder.sizeId === s.id;
-        return `
-          <button type="button" onclick="draftOrder.sizeId='${s.id}';Sound.playSE('click');renderOrderPhase();"
-            class="w-full px-3 py-2 rounded-lg border text-left transition flex items-center justify-between ${active ? 'bg-amber-500 text-zinc-950 border-amber-300 font-black' : 'bg-zinc-900/90 text-zinc-200 border-zinc-700 hover:border-amber-400/60'}">
-            <span class="text-xs sm:text-sm">${escapeHtml(s.label)}</span>
-            <span class="text-[10px] ${active ? 'text-zinc-900' : 'text-zinc-400'}">${escapeHtml(s.desc)}</span>
-          </button>
-        `;
+      document.getElementById('order-flavor-grid').innerHTML = FLAVOR_OPTIONS.map(f => {
+        const active = orderDraft.flavorId === f.id;
+        return '<button type="button" onclick="selectOrderFlavor(\'' + f.id + '\')" class="rounded-xl p-3 border text-center transition ' +
+          (active ? 'bg-red-600 text-white border-amber-300 font-black shadow' : 'bg-zinc-900 text-zinc-200 border-zinc-700 hover:border-red-400/60') + '">' +
+          '<div class="text-sm font-black">' + f.label + '</div>' +
+          '<div class="text-[10px] font-mono opacity-90 mt-1">' + f.desc + '</div>' +
+          '</button>';
       }).join('');
 
-      const m = MENU_ITEMS[0];
-      const f = FLAVOR_OPTIONS.find(x => x.id === draftOrder.flavorId) || FLAVOR_OPTIONS[1];
-      const s = SIZE_OPTIONS.find(x => x.id === draftOrder.sizeId) || SIZE_OPTIONS[1];
-      document.getElementById('order-summary-text').textContent = `${m.name}（${f.label}・${s.label}）`;
-      document.getElementById('order-summary-salt').textContent = calcSalt(m.id, f.id, s.id);
+      const s = SIZE_OPTIONS.find(x => x.id === orderDraft.sizeId) || SIZE_OPTIONS[1];
+      const f = FLAVOR_OPTIONS.find(x => x.id === orderDraft.flavorId) || FLAVOR_OPTIONS[1];
+      const salt = calcSalt(s.id, f.id);
+      document.getElementById('order-summary-text').textContent = '丸新ラーメン（' + s.label + '・' + f.label + '）';
+      document.getElementById('order-summary-salt').textContent = '予定塩分: +' + salt;
     }
 
-    let rouletteTimer = null;
-    function renderRoulettePhase() {
-      const list = document.getElementById('roulette-list');
-      const footer = document.getElementById('roulette-footer-msg');
-      const orderIds = gameState.turnOrder || [];
-      const alive = orderIds.map(id => getPlayer(id)).filter(Boolean);
-      const total = alive.length || 1;
+    function selectOrderSize(id) { Sound.play('click'); orderDraft.sizeId = id; renderOrderPhase(); }
+    function selectOrderFlavor(id) { Sound.play('click'); orderDraft.flavorId = id; renderOrderPhase(); }
 
-      if (rouletteTimer) {
-        clearInterval(rouletteTimer);
-        rouletteTimer = null;
-      }
+    function startRouletteAnimation() {
+      if (rouletteTimer) clearInterval(rouletteTimer);
+      const labelEl = document.getElementById('roulette-status-label');
+      const listEl = document.getElementById('roulette-list');
+      const alive = gameState.players.filter(p => p.alive);
+      let ticks = 0;
 
-      if (gameState.rouletteDone) {
-        footer.textContent = '順番が決定しました！まもなく食卓フェーズへ進みます…';
-        list.innerHTML = alive.map((p, idx) => `
-          <div class="rounded-2xl p-4 border-2 ${idx === 0 ? 'border-amber-400 bg-amber-500/20' : 'border-amber-400/50 bg-black/75'} flex items-center justify-between gap-3 pop-in">
-            <div class="flex items-center gap-2.5 min-w-0">
-              ${getIdentitySvg(p.identityId, 'w-6 h-6')}
-              <span class="text-base font-black text-white truncate">${escapeHtml(p.name)}</span>
-            </div>
-            <span class="w-12 h-12 rounded-xl bg-amber-500 text-zinc-950 font-mono text-2xl font-black flex items-center justify-center shrink-0 shadow-lg">
-              ${idx + 1}
-            </span>
-          </div>
-        `).join('');
-        return;
-      }
-
-      footer.textContent = '決定中…';
-      // 回転中は表示順のネタバレを防ぐため、プレイヤーの並び順をランダムに入れ替える
-      const renderShuffled = () => {
-        const shuffled = [...alive];
-        for (let i = shuffled.length - 1; i > 0; i--) {
-          const j = Math.floor(Math.random() * (i + 1));
-          [shuffled[i], shuffled[j]] = [shuffled[j], shuffled[i]];
-        }
-        list.innerHTML = shuffled.map(p => `
-          <div class="rounded-2xl p-4 border border-white/20 bg-black/75 flex items-center justify-between gap-3">
-            <div class="flex items-center gap-2.5 min-w-0">
-              ${getIdentitySvg(p.identityId, 'w-6 h-6')}
-              <span class="text-base font-black text-white truncate">${escapeHtml(p.name)}</span>
-            </div>
-            <span class="w-12 h-12 rounded-xl bg-zinc-800 border border-amber-400/50 text-amber-300 font-mono text-2xl font-black flex items-center justify-center shrink-0">
-              ${Math.floor(Math.random() * total) + 1}
-            </span>
-          </div>
-        `).join('');
-      };
-
-      renderShuffled();
-
-      // 数値（1〜プレイヤー数）と名前の並びを高速で切り替えるルーレット演出
       rouletteTimer = setInterval(() => {
-        if (gameState.phase !== 'roulette' || gameState.rouletteDone) {
+        ticks++;
+        Sound.play('tick');
+        if (ticks < 16) {
+          const mixed = shuffle(alive);
+          labelEl.textContent = '選択順をシャッフル中...';
+          listEl.innerHTML = mixed.map((p, idx) =>
+            '<div class="flex items-center justify-between bg-black/50 border border-white/15 rounded-xl px-4 py-2">' +
+              '<div class="flex items-center gap-2">' + renderIdentitySvg(p.identityId, 18) + '<span class="font-bold text-white">' + escapeHtml(p.name) + '</span></div>' +
+              '<span class="font-mono text-xl font-black text-amber-300">' + (idx + 1) + '</span>' +
+            '</div>'
+          ).join('');
+        } else {
           clearInterval(rouletteTimer);
           rouletteTimer = null;
-          return;
+          labelEl.textContent = '選択順 決定！！';
+          const ordered = gameState.turnOrder.map(id => getPlayer(id)).filter(Boolean);
+          listEl.innerHTML = ordered.map((p, idx) =>
+            '<div class="flex items-center justify-between bg-red-900/70 border border-amber-300 rounded-xl px-4 py-2.5 animate-pop-in">' +
+              '<div class="flex items-center gap-2">' + renderIdentitySvg(p.identityId, 20) + '<span class="font-black text-white">' + escapeHtml(p.name) + '</span></div>' +
+              '<span class="font-mono text-2xl font-black text-amber-300">' + (idx + 1) + '番</span>' +
+            '</div>'
+          ).join('');
         }
-        renderShuffled();
-        Sound.playSE('click');
-      }, 90);
-    }
-
-    function renderRevealPhase() {
-      const isSlurp = gameState.revealStage === 'slurp';
-      const shownCount = isSlurp ? 0 : Math.min(gameState.revealResults.length, (gameState.revealIndex || 0) + 1);
-      const allShown = !isSlurp && shownCount >= gameState.revealResults.length;
-
-      document.getElementById('reveal-title').textContent = isSlurp ? 'ずずず……！' : '実食結果＆血圧ゲージ上昇！';
-      document.getElementById('reveal-subtitle').textContent = isSlurp
-        ? '全員が選んだラーメンを一斉に食べています…'
-        : '味が濃いほど、大盛ほど血圧が跳ね上がります！';
-      document.getElementById('reveal-footer-msg').textContent = allShown ? 'まもなく次の注文フェーズへ進みます…' : '';
-
-      const grid = document.getElementById('reveal-cards-grid');
-      grid.innerHTML = gameState.revealResults.map((r, idx) => {
-        const isRevealed = !isSlurp && idx < shownCount;
-        const beforePct = Math.min(100, Math.max(0, Math.round(((r.bpBefore - 90) / (MAX_BP - 90)) * 100)));
-        const afterPct = Math.min(100, Math.max(0, Math.round(((r.bpAfter - 90) / (MAX_BP - 90)) * 100)));
-        const displayPct = isRevealed ? afterPct : beforePct;
-        const barColor = r.busted && isRevealed ? 'bg-red-600' : r.bpAfter >= 160 && isRevealed ? 'bg-red-500' : r.bpAfter >= 140 && isRevealed ? 'bg-amber-500' : 'bg-emerald-500';
-        return `
-          <div class="rounded-2xl p-4 border bg-black/75 flex flex-col gap-3 transition-all duration-300 ${isRevealed ? 'pop-in' : 'opacity-80'} ${isRevealed && r.busted ? 'border-red-500 ring-2 ring-red-500/70 danger-screen' : isRevealed ? 'border-amber-400/70' : 'border-white/15'}">
-            <div class="flex items-center justify-between gap-2">
-              <div class="flex items-center gap-2 min-w-0">
-                ${getIdentitySvg(r.identityId, 'w-5 h-5')}
-                <span class="text-sm sm:text-base font-black text-white truncate">${escapeHtml(r.playerName)}</span>
-              </div>
-              <span class="text-[11px] font-bold text-zinc-400 shrink-0">${escapeHtml(r.menuName)}（${escapeHtml(r.sizeLabel)}）</span>
-            </div>
-            ${isRevealed ? `
-              <div class="grid grid-cols-2 gap-2 text-center bg-zinc-900/90 rounded-xl p-2.5 border border-white/10">
-                <div>
-                  <div class="text-[10px] font-bold text-zinc-400">味の濃さ</div>
-                  <div class="text-2xl sm:text-3xl font-black ${r.flavorLabel === '濃いめ' ? 'text-red-400' : r.flavorLabel === '薄め' ? 'text-emerald-400' : 'text-amber-300'}">${escapeHtml(r.flavorLabel)}</div>
-                </div>
-                <div>
-                  <div class="text-[10px] font-bold text-zinc-400">塩分${r.peppered ? ' (こしょう!)' : ''}</div>
-                  <div class="text-2xl sm:text-3xl font-mono font-black text-red-400">+${r.salt}</div>
-                </div>
-              </div>
-              ${r.busted ? `
-                <div class="py-2 rounded-xl bg-red-600 text-white text-center text-2xl sm:text-3xl font-black tracking-wider shadow-lg border-2 border-amber-300 animate-pulse">
-                  塩分過多!!
-                </div>
-              ` : ''}
-            ` : `
-              <div class="text-center py-4 text-sm font-black text-amber-300/80 bg-zinc-900/60 rounded-xl border border-dashed border-zinc-700">
-                ずずず… 完食待ち…
-              </div>
-            `}
-            <div class="flex flex-col gap-1">
-              <div class="flex items-baseline justify-between text-xs">
-                <span class="text-zinc-400 font-bold">血圧(BP)</span>
-                <span class="font-mono font-black ${isRevealed && r.busted ? 'text-red-400' : 'text-amber-100'}">
-                  ${isRevealed ? `${r.bpBefore} → ${r.bpAfter}${r.busted ? '【塩分過多!!】' : ''}` : `${r.bpBefore}`}
-                  <span class="text-[10px] text-zinc-500"> / ${MAX_BP}</span>
-                </span>
-              </div>
-              <div class="w-full h-3 rounded-full bg-zinc-900 overflow-hidden border border-white/10">
-                <div class="h-full ${barColor} transition-all duration-700" style="width:${displayPct}%"></div>
-              </div>
-            </div>
-          </div>
-        `;
-      }).join('');
+      }, 110);
     }
 
     function renderTablePhase() {
-      const banner = document.getElementById('table-event-banner');
-      const rengeBanner = document.getElementById('private-renge-banner');
+      const rengeEl = document.getElementById('private-renge-banner');
+      if (myRengeMessage) {
+        rengeEl.textContent = myRengeMessage;
+        rengeEl.classList.remove('hidden');
+      } else {
+        rengeEl.classList.add('hidden');
+      }
+
+      const me = getPlayer(myId);
+      const isMyTurn = me && me.alive && gameState.turnPlayerId === myId;
+      const targetBanner = document.getElementById('skill-target-banner');
+      if (activeSkillIndex !== null && me && me.skills[activeSkillIndex]) {
+        const def = SKILL_DEFS.find(x => x.id === me.skills[activeSkillIndex]);
+        targetBanner.classList.remove('hidden');
+        document.getElementById('skill-target-text').textContent =
+          '「' + def.name + '」の対象を選択（' + activeSkillTargets.length + '/' + def.targets + '）';
+      } else {
+        targetBanner.classList.add('hidden');
+      }
+
       const grid = document.getElementById('table-bowls-grid');
-      const cancelBtn = document.getElementById('btn-cancel-skill');
-      if (!grid) return;
+      grid.innerHTML = gameState.bowls.map(b => {
+        const pickedPlayer = b.pickedBy ? getPlayer(b.pickedBy) : null;
+        const intel = myPrivateIntel[b.id];
+        const isSelectedTarget = activeSkillTargets.includes(b.id);
+        const disabled = !isMyTurn || Boolean(pickedPlayer);
+        const borderCls = isSelectedTarget ? 'border-amber-300 ring-2 ring-amber-400 bg-amber-950/60'
+          : pickedPlayer ? 'border-zinc-700 bg-zinc-900/60 opacity-85'
+          : 'border-white/15 bg-black/40 hover:border-amber-400/70';
 
-      const isMyTurn = gameState.phase === 'table' && gameState.turnPlayerId === myId;
-      if (cancelBtn) cancelBtn.classList.toggle('hidden', !activeSkillMode);
-
-      if (rengeBanner) {
-        if (myRengeMessage) {
-          rengeBanner.textContent = `【あなただけ表示】${myRengeMessage}`;
-          rengeBanner.classList.remove('hidden');
-        } else {
-          rengeBanner.classList.add('hidden');
+        let overlay = '';
+        if (pickedPlayer) {
+          overlay = '<div class="absolute inset-0 flex items-center justify-center pointer-events-none px-1">' +
+            '<div class="flex items-center gap-1 bg-zinc-950/90 border border-amber-300 rounded-full px-1.5 py-0.5 shadow-lg max-w-full">' +
+              renderIdentitySvg(pickedPlayer.identityId, 12) +
+              '<span class="text-[9px] sm:text-xs font-black text-white truncate">' + escapeHtml(pickedPlayer.name) + '</span>' +
+            '</div>' +
+          '</div>';
         }
-      }
 
-      if (banner) {
-        if (activeSkillMode) {
-          const def = SKILL_DEFS[activeSkillMode.skillId];
-          banner.textContent = `スキル「${def.name}」の対象を ${def.targetCount - activeSkillMode.selectedBowlIds.length} 杯選んでください`;
-        } else {
-          banner.textContent = gameState.lastEvent || '食卓のラーメンから1杯を選んで食べましょう！';
-        }
-      }
+        const intelBadge = intel
+          ? '<div class="mt-1 px-1 py-0.5 rounded bg-sky-900/90 border border-sky-400/60 text-[9px] font-black text-sky-100">' + intel.flavorLabel + ' +' + intel.salt + '</div>'
+          : '';
 
-      grid.innerHTML = gameState.bowls.map((b, idx) => {
-        const picked = b.eaten && b.pickedBy ? getPlayer(b.pickedBy) : null;
-        const known = myRevealedBowls[b.id];
-        const isSelectedForSkill = activeSkillMode && activeSkillMode.selectedBowlIds.includes(b.id);
-        const disabled = b.eaten || !isMyTurn;
-        return `
-          <button type="button" ${disabled ? 'disabled' : ''} onclick="onBowlClick('${b.id}')"
-            class="relative w-full min-w-0 flex flex-col items-center gap-1 p-1.5 sm:p-2.5 rounded-2xl border transition ${isSelectedForSkill ? 'bg-amber-500/25 border-amber-400 ring-2 ring-amber-400' : b.eaten ? 'bg-black/40 border-zinc-700 opacity-85 cursor-default' : isMyTurn ? 'bowl-selectable bg-black/30 border-amber-400/30 hover:border-amber-400 cursor-pointer' : 'bg-black/25 border-white/10 opacity-80 cursor-not-allowed'}">
-            <span class="text-[10px] sm:text-[11px] font-black text-amber-200 whitespace-nowrap">${idx + 1}番・${escapeHtml(b.sizeLabel)}</span>
-            <div class="relative w-full flex items-center justify-center">
-              ${getBowlSvg(b.sizeId, b.peppered)}
-              ${picked ? `
-                <div class="absolute inset-0 flex items-center justify-center pointer-events-none">
-                  <div class="px-1.5 py-0.5 rounded-full bg-zinc-950/90 border border-amber-400 text-white text-[10px] sm:text-[11px] font-black flex items-center gap-1 shadow-lg max-w-full">
-                    ${getIdentitySvg(picked.identityId, 'w-3 h-3 sm:w-3.5 sm:h-3.5')}
-                    <span class="truncate">${escapeHtml(picked.name)}</span>
-                  </div>
-                </div>
-              ` : ''}
-            </div>
-            ${known ? `<span class="text-[9px] sm:text-[10px] font-black px-1.5 py-0.5 rounded bg-emerald-950/90 border border-emerald-400/60 text-emerald-300 whitespace-nowrap">${escapeHtml(known.flavorLabel)}/${known.salt}</span>` : `<span class="text-[9px] sm:text-[10px] text-zinc-400 font-semibold whitespace-nowrap">${b.eaten ? '選択済' : '味: 秘密'}</span>`}
-          </button>
-        `;
+        return '<button type="button" ' + (disabled ? 'disabled' : '') + ' onclick="onBowlClick(\'' + b.id + '\')" class="bowl-card relative rounded-xl p-1.5 sm:p-2 border text-center flex flex-col items-center justify-end min-h-[110px] sm:min-h-[145px] ' + borderCls + '">' +
+          '<div class="text-[10px] font-mono font-black text-amber-300 mb-1">#' + (b.index + 1) + ' ' + b.sizeLabel + '</div>' +
+          '<div class="relative w-full">' + renderBowlSvg(b.sizeId, Boolean(pickedPlayer)) + overlay + '</div>' +
+          intelBadge +
+        '</button>';
       }).join('');
+
+      // 所持スキル描画
+      const skillsEl = document.getElementById('my-skills-list');
+      if (skillsEl) {
+        const skills = me ? me.skills : [];
+        if (skills.length === 0) {
+          skillsEl.innerHTML = '<span class="text-xs text-zinc-500">所持スキルなし</span>';
+        } else {
+          skillsEl.innerHTML = skills.map((sid, idx) => {
+            const def = SKILL_DEFS.find(x => x.id === sid);
+            if (!def) return '';
+            const active = activeSkillIndex === idx;
+            return '<button type="button" ' + (!isMyTurn ? 'disabled' : '') + ' onclick="onSkillClick(' + idx + ')" class="px-3 py-1.5 rounded-xl border text-left transition flex items-center gap-2 disabled:opacity-40 ' +
+              (active ? 'bg-amber-500 text-zinc-950 border-white font-black' : 'bg-zinc-900 hover:bg-zinc-800 text-zinc-100 border-zinc-700') + '">' +
+              '<span class="w-5 h-5 rounded-md bg-red-700 text-amber-200 text-[10px] font-black flex items-center justify-center shrink-0">' + def.badge + '</span>' +
+              '<div><div class="text-xs font-black leading-tight">' + def.name + '</div><div class="text-[9px] opacity-80 leading-tight">' + def.desc + '</div></div>' +
+            '</button>';
+          }).join('');
+        }
+      }
     }
 
-    function renderSkills() {
+    function onBowlClick(bowlId) {
       const me = getPlayer(myId);
-      const list = document.getElementById('my-skills-list');
-      if (!list) return;
-      const isMyTurn = gameState.phase === 'table' && gameState.turnPlayerId === myId && me?.alive;
-      const skills = me?.skills || [];
-      const countLabel = document.getElementById('skill-count-label');
-      if (countLabel) countLabel.textContent = `${skills.length} / ${MAX_SKILLS}`;
-      if (skills.length === 0) {
-        list.innerHTML = `<div class="col-span-full flex items-center justify-center text-xs text-zinc-500 py-4 border border-dashed border-zinc-800 rounded-xl">現在所持しているスキルはありません</div>`;
+      if (!me || !me.alive || gameState.turnPlayerId !== myId) return;
+      Sound.play('click');
+
+      if (activeSkillIndex !== null) {
+        const def = SKILL_DEFS.find(x => x.id === me.skills[activeSkillIndex]);
+        if (!def) return;
+        const idx = activeSkillTargets.indexOf(bowlId);
+        if (idx >= 0) {
+          activeSkillTargets.splice(idx, 1);
+          renderTablePhase();
+          return;
+        }
+        activeSkillTargets.push(bowlId);
+        if (activeSkillTargets.length >= def.targets) {
+          sendToHost({ type: 'USE_SKILL', skillIndex: activeSkillIndex, targetIds: activeSkillTargets.slice() });
+          activeSkillIndex = null;
+          activeSkillTargets = [];
+        }
+        renderTablePhase();
         return;
       }
 
-      list.innerHTML = skills.map((sid, idx) => {
-        const def = SKILL_DEFS[sid];
-        const isActive = activeSkillMode && activeSkillMode.skillIndex === idx;
-        return `
-          <button type="button" ${!isMyTurn ? 'disabled' : ''} onclick="onSkillClick(${idx}, '${sid}')"
-            class="rounded-xl p-2.5 border text-left flex flex-col gap-1 transition active:scale-[0.98] ${isActive ? 'bg-amber-500 text-zinc-950 border-amber-300' : 'bg-zinc-900/90 text-white border-amber-500/35 hover:border-amber-400'} ${!isMyTurn ? 'opacity-50 cursor-not-allowed' : ''}">
-            <div class="flex items-center gap-1.5 text-xs font-black">
-              ${getSkillIconSvg(sid, 'w-4 h-4')}
-              <span>${def.name}</span>
-            </div>
-            <div class="text-[10px] leading-snug ${isActive ? 'text-zinc-900 font-bold' : 'text-zinc-400'}">${def.desc}</div>
-          </button>
-        `;
+      sendToHost({ type: 'PICK_BOWL', bowlId });
+    }
+
+    function onSkillClick(idx) {
+      const me = getPlayer(myId);
+      if (!me || !me.alive || gameState.turnPlayerId !== myId) return;
+      const def = SKILL_DEFS.find(x => x.id === me.skills[idx]);
+      if (!def) return;
+      Sound.play('click');
+
+      if (def.targets === 0) {
+        sendToHost({ type: 'USE_SKILL', skillIndex: idx, targetIds: [] });
+        return;
+      }
+      if (activeSkillIndex === idx) {
+        activeSkillIndex = null;
+        activeSkillTargets = [];
+      } else {
+        activeSkillIndex = idx;
+        activeSkillTargets = [];
+      }
+      renderTablePhase();
+    }
+
+    function renderRevealPhase() {
+      const msgEl = document.getElementById('reveal-header-msg');
+      const grid = document.getElementById('reveal-cards-grid');
+      const curMaxBp = getMaxBp();
+
+      if (gameState.revealIndex < 0) {
+        msgEl.textContent = 'ずずず… 完食待ち…';
+        msgEl.classList.add('animate-slurp');
+        grid.innerHTML = '';
+        return;
+      }
+
+      msgEl.classList.remove('animate-slurp');
+      msgEl.textContent = 'ドン！！実食結果発表！！';
+
+      grid.innerHTML = gameState.revealResults.map((r, idx) => {
+        const shown = idx <= gameState.revealIndex;
+        if (!shown) {
+          return '<div class="rounded-xl p-4 border border-white/10 bg-black/35 flex flex-col items-center justify-center min-h-[150px] text-zinc-500 font-black">?</div>';
+        }
+        const pctAfter = Math.min(100, Math.max(0, Math.round(((r.bpAfter - 90) / (curMaxBp - 90)) * 100)));
+        const barColor = r.busted ? 'bg-red-500' : r.bpAfter >= curMaxBp - 20 ? 'bg-orange-500' : 'bg-emerald-500';
+        const bustBadge = r.busted
+          ? '<div class="mt-2 py-1 px-2 rounded-lg bg-red-600 border-2 border-amber-300 text-white text-sm sm:text-base font-black text-center animate-pulse">塩分過多!!</div>'
+          : '';
+        return '<div class="rounded-xl p-3 border ' + (r.busted ? 'border-red-500 bg-red-950/60' : 'border-amber-400/50 bg-black/50') + ' animate-pop-in flex flex-col gap-2">' +
+          '<div class="flex items-center gap-1.5">' +
+            renderIdentitySvg(r.identityId, 16) +
+            '<span class="text-xs font-black text-white truncate">' + escapeHtml(r.playerName) + '</span>' +
+            '<span class="text-[10px] text-zinc-400 ml-auto">#' + (r.bowlIndex + 1) + ' ' + r.sizeLabel + '</span>' +
+          '</div>' +
+          '<div class="flex items-baseline justify-between gap-2 bg-black/45 rounded-lg px-2.5 py-2">' +
+            '<div><div class="text-[9px] text-zinc-400 font-bold">味の濃さ</div><div class="text-2xl sm:text-3xl font-black text-amber-300 leading-none">' + r.flavorLabel + '</div></div>' +
+            '<div class="text-right"><div class="text-[9px] text-zinc-400 font-bold">塩分</div><div class="text-2xl sm:text-3xl font-mono font-black text-red-400 leading-none">+' + r.salt + '</div></div>' +
+          '</div>' +
+          '<div class="text-xs font-mono font-bold text-zinc-200 flex justify-between">' +
+            '<span>BP ' + r.bpBefore + ' → ' + r.bpAfter + '</span>' +
+            '<span class="text-zinc-500">/ ' + curMaxBp + '</span>' +
+          '</div>' +
+          '<div class="w-full h-2.5 bg-zinc-800 rounded-full overflow-hidden">' +
+            '<div class="h-full ' + barColor + ' transition-all duration-700" style="width:' + pctAfter + '%"></div>' +
+          '</div>' +
+          bustBadge +
+        '</div>';
       }).join('');
     }
 
     function renderResult() {
-      const winner = getPlayer(gameState.winnerId);
-      document.getElementById('result-winner-title').textContent = `優勝：${winner ? winner.name : '---'}`;
-      document.getElementById('result-subtitle').textContent = gameState.winnerReason || '';
-
-      const sorted = [...gameState.players].sort((a, b) => {
+      const sorted = gameState.players.slice().sort((a, b) => {
         if (a.alive !== b.alive) return a.alive ? -1 : 1;
         return a.bp - b.bp;
       });
-      document.getElementById('result-rankings').innerHTML = sorted.map((p, idx) => `
-        <div class="rounded-xl px-4 py-2.5 border flex items-center justify-between ${p.id === gameState.winnerId ? 'bg-amber-500/20 border-amber-400' : 'bg-black/40 border-white/10'}">
-          <div class="flex items-center gap-2.5">
-            <span class="text-sm font-black w-6 text-amber-300">${idx + 1}位</span>
-            ${getIdentitySvg(p.identityId, 'w-5 h-5')}
-            <span class="text-sm font-bold text-white">${escapeHtml(p.name)}</span>
-          </div>
-          <div class="text-xs font-mono font-bold ${p.alive ? 'text-emerald-400' : 'text-red-400'}">
-            BP ${p.bp} ${p.alive ? '(生存)' : '(塩分過多!!)'}
-          </div>
-        </div>
-      `).join('');
-
+      const winner = sorted[0];
+      document.getElementById('result-winner-title').textContent = winner && winner.alive ? ('優勝：' + winner.name) : '全員 塩分過多!!';
+      document.getElementById('result-subtitle').textContent = '全 ' + gameState.round + ' ラウンド / 最大血圧 ' + getMaxBp();
+      document.getElementById('result-rankings').innerHTML = sorted.map((p, idx) =>
+        '<div class="flex items-center justify-between bg-black/40 border border-white/10 rounded-xl px-3 py-2">' +
+          '<div class="flex items-center gap-2">' +
+            '<span class="font-mono font-black text-amber-300 w-5">' + (idx + 1) + '位</span>' +
+            renderIdentitySvg(p.identityId, 16) +
+            '<span class="font-bold text-sm text-white">' + escapeHtml(p.name) + '</span>' +
+          '</div>' +
+          '<div class="flex items-center gap-2">' +
+            '<span class="font-mono text-xs font-bold text-zinc-200">BP ' + p.bp + '</span>' +
+            (!p.alive ? '<span class="text-[9px] font-black bg-red-700 text-amber-200 px-1.5 py-0.5 rounded">塩分過多!!</span>' : '') +
+          '</div>' +
+        '</div>'
+      ).join('');
       document.getElementById('btn-rematch').classList.toggle('hidden', !isHost);
       document.getElementById('btn-back-lobby').classList.toggle('hidden', !isHost);
       document.getElementById('result-client-note').classList.toggle('hidden', isHost);
     }
 
     /* =========================================================================
-       操作ハンドラ
+       イベント初期化
     ========================================================================= */
-    function onBowlClick(bowlId) {
-      if (gameState.phase !== 'table' || gameState.turnPlayerId !== myId) return;
-      Sound.unlock();
-
-      if (activeSkillMode) {
-        const def = SKILL_DEFS[activeSkillMode.skillId];
-        if (activeSkillMode.selectedBowlIds.includes(bowlId)) {
-          // すでに選択中のどんぶりを再タップした場合は選択解除
-          activeSkillMode.selectedBowlIds = activeSkillMode.selectedBowlIds.filter(id => id !== bowlId);
-          renderTablePhase();
-          return;
-        }
-        activeSkillMode.selectedBowlIds.push(bowlId);
-        if (activeSkillMode.selectedBowlIds.length >= def.targetCount) {
-          sendToHost({
-            type: 'USE_SKILL',
-            skillIndex: activeSkillMode.skillIndex,
-            targetIds: activeSkillMode.selectedBowlIds
-          });
-          activeSkillMode = null;
-        } else {
-          renderTablePhase();
-        }
-        return;
+    document.addEventListener('DOMContentLoaded', () => {
+      const topNameInput = document.getElementById('input-top-name');
+      if (topNameInput && myProfile.name) {
+        topNameInput.value = myProfile.name;
       }
-
-      sendToHost({ type: 'EAT_BOWL', bowlId });
-    }
-
-    function onSkillClick(skillIndex, skillId) {
-      if (gameState.phase !== 'table' || gameState.turnPlayerId !== myId) return;
-      Sound.unlock();
-      const def = SKILL_DEFS[skillId];
-      if (def.targetCount === 0) {
-        sendToHost({ type: 'USE_SKILL', skillIndex, targetIds: [] });
-        return;
-      }
-      if (activeSkillMode && activeSkillMode.skillIndex === skillIndex) {
-        activeSkillMode = null;
-      } else {
-        activeSkillMode = { skillIndex, skillId, selectedBowlIds: [] };
-      }
-      renderTablePhase();
-      renderSkills();
-    }
-
-    function openProfileModal() {
-      document.getElementById('input-player-name').value = myProfile.name;
-      const picker = document.getElementById('profile-color-picker');
-      picker.innerHTML = IDENTITY_PRESETS.map(p => `
-        <button type="button" data-id="${p.id}" onclick="selectProfileColor('${p.id}')"
-          class="profile-preset-btn h-11 rounded-xl border flex items-center justify-center gap-1.5 text-xs font-bold transition ${myProfile.identityId === p.id ? 'bg-amber-500/25 border-amber-400 text-white' : 'bg-zinc-900 border-zinc-700 text-zinc-300'}">
-          ${getIdentitySvg(p.id, 'w-4 h-4')}
-          <span>${p.label}</span>
-        </button>
-      `).join('');
-      window._tempIdentityId = myProfile.identityId;
-      openModal('modal-profile');
-    }
-
-    function selectProfileColor(id) {
-      window._tempIdentityId = id;
-      document.querySelectorAll('.profile-preset-btn').forEach(btn => {
-        const active = btn.dataset.id === id;
-        btn.className = `profile-preset-btn h-11 rounded-xl border flex items-center justify-center gap-1.5 text-xs font-bold transition ${active ? 'bg-amber-500/25 border-amber-400 text-white' : 'bg-zinc-900 border-zinc-700 text-zinc-300'}`;
-      });
-    }
-
-    function copyShareUrl() {
-      const url = `${location.origin}${location.pathname}#room=${currentRoomCode}`;
-      const ta = document.createElement('textarea');
-      ta.value = url;
-      ta.style.position = 'fixed';
-      ta.style.opacity = '0';
-      document.body.appendChild(ta);
-      ta.select();
-      try {
-        document.execCommand('copy');
-        showToast('招待URLをコピーしました！', 'success');
-      } catch (e) {
-        showToast('コピーに失敗しました。コードを手動で共有してください', 'error');
-      }
-      ta.remove();
-    }
-
-    function escapeHtml(str) {
-      return String(str)
-        .replace(/&/g, '&amp;')
-        .replace(/</g, '&lt;')
-        .replace(/>/g, '&gt;')
-        .replace(/"/g, '&quot;');
-    }
-
-    /* =========================================================================
-       イベントリスナー登録・初期化
-    ========================================================================= */
-    window.addEventListener('DOMContentLoaded', () => {
-      Sound.syncUI();
-      renderAll();
-
-      // ヘッダーボタン
-      document.getElementById('btn-help').addEventListener('click', () => openModal('modal-help'));
-      document.getElementById('btn-audio').addEventListener('click', () => { Sound.syncUI(); openModal('modal-audio'); });
-      document.getElementById('btn-profile').addEventListener('click', openProfileModal);
-
-      // 音声設定
-      document.getElementById('toggle-se').addEventListener('click', () => Sound.toggleSE());
-      document.getElementById('toggle-bgm').addEventListener('click', () => Sound.toggleBGM());
-      document.getElementById('slider-se').addEventListener('input', e => Sound.setSEVol(e.target.value));
-      document.getElementById('slider-bgm').addEventListener('input', e => Sound.setBGMVol(e.target.value));
-
-      // プロフィール保存
-      document.getElementById('btn-save-profile').addEventListener('click', () => {
-        const name = document.getElementById('input-player-name').value.trim();
-        if (name) myProfile.name = name.slice(0, 10);
-        if (window._tempIdentityId) myProfile.identityId = window._tempIdentityId;
-        try { localStorage.setItem('marushin_profile', JSON.stringify(myProfile)); } catch (e) {}
-        closeModal('modal-profile');
-        if (currentRoomCode) {
-          sendToHost({ type: 'UPDATE_PROFILE', profile: myProfile });
-        }
-        renderAll();
-      });
-
-      // ルーム作成 / 参加
       document.getElementById('btn-create-room').addEventListener('click', createRoom);
       document.getElementById('btn-join-room').addEventListener('click', () => {
         joinRoom(document.getElementById('input-room-code').value);
       });
-      document.getElementById('input-room-code').addEventListener('keydown', e => {
-        if (e.key === 'Enter') joinRoom(e.target.value);
-      });
-
-      // ロビー操作
-      document.getElementById('btn-copy-url').addEventListener('click', copyShareUrl);
-      document.getElementById('btn-leave-room').addEventListener('click', () => {
-        cleanupPeer();
-        setConnectionStatus('offline', 'オフライン');
-        showView('view-title');
+      document.getElementById('btn-leave-room').addEventListener('click', leaveRoom);
+      document.getElementById('btn-copy-invite').addEventListener('click', () => {
+        const url = location.origin + location.pathname + '#room=' + currentRoomCode;
+        if (navigator.clipboard) {
+          navigator.clipboard.writeText(url).then(() => showToast('招待URLをコピーしました', 'success')).catch(() => showToast(url, 'info', 4000));
+        } else {
+          showToast(url, 'info', 4000);
+        }
       });
       document.getElementById('btn-add-bot').addEventListener('click', addBot);
       document.getElementById('btn-remove-bot').addEventListener('click', removeBot);
-      document.getElementById('btn-start-game').addEventListener('click', startNewGame);
-
-      // 注文提出
+      document.getElementById('btn-start-game').addEventListener('click', () => {
+        Sound.unlock();
+        sendToHost({ type: 'START_GAME' });
+      });
       document.getElementById('btn-submit-order').addEventListener('click', () => {
         Sound.unlock();
-        Sound.playSE('order');
-        sendToHost({ type: 'SUBMIT_ORDER', order: { ...draftOrder } });
+        Sound.play('click');
+        sendToHost({ type: 'ORDER', sizeId: orderDraft.sizeId, flavorId: orderDraft.flavorId });
       });
-
-      // スキルキャンセル
       document.getElementById('btn-cancel-skill').addEventListener('click', () => {
-        activeSkillMode = null;
+        activeSkillIndex = null;
+        activeSkillTargets = [];
         renderTablePhase();
-        renderSkills();
+      });
+      document.getElementById('btn-rematch').addEventListener('click', () => sendToHost({ type: 'REMATCH' }));
+      document.getElementById('btn-back-lobby').addEventListener('click', () => sendToHost({ type: 'BACK_LOBBY' }));
+
+      // サウンド切替
+      const seBtn = document.getElementById('btn-toggle-se');
+      const bgmBtn = document.getElementById('btn-toggle-bgm');
+      seBtn.textContent = 'SE:' + (Sound.seEnabled ? 'ON' : 'OFF');
+      bgmBtn.textContent = 'BGM:' + (Sound.bgmEnabled ? 'ON' : 'OFF');
+      seBtn.addEventListener('click', () => {
+        Sound.seEnabled = !Sound.seEnabled;
+        localStorage.setItem('snst_se', Sound.seEnabled ? '1' : '0');
+        seBtn.textContent = 'SE:' + (Sound.seEnabled ? 'ON' : 'OFF');
+        if (Sound.seEnabled) Sound.play('click');
+      });
+      bgmBtn.addEventListener('click', () => {
+        Sound.bgmEnabled = !Sound.bgmEnabled;
+        localStorage.setItem('snst_bgm', Sound.bgmEnabled ? '1' : '0');
+        bgmBtn.textContent = 'BGM:' + (Sound.bgmEnabled ? 'ON' : 'OFF');
+        Sound.unlock();
+        if (Sound.bgmEnabled) Sound.startBgm(); else Sound.stopBgm();
       });
 
-      // 再戦・ロビー復帰
-      document.getElementById('btn-rematch').addEventListener('click', startNewGame);
-      document.getElementById('btn-back-lobby').addEventListener('click', () => {
-        if (!isHost) return;
-        gameState.phase = 'lobby';
-        gameState.round = 1;
-        gameState.players.forEach(p => {
-          p.bp = INITIAL_BP;
-          p.alive = true;
-          p.skills = [];
-          p.ordered = false;
+      // プロフィールモーダル
+      let draftIdentity = myProfile.identityId;
+      const openProfile = () => {
+        draftIdentity = myProfile.identityId;
+        document.getElementById('input-profile-name').value = myProfile.name;
+        const grid = document.getElementById('profile-identity-grid');
+        grid.innerHTML = IDENTITIES.map(id =>
+          '<button type="button" data-id="' + id.id + '" class="id-choice p-2 rounded-xl border flex flex-col items-center gap-1 ' +
+          (id.id === draftIdentity ? 'border-amber-300 bg-red-900/60' : 'border-zinc-700 bg-zinc-900') + '">' +
+          renderIdentitySvg(id.id, 22) + '<span class="text-[10px] font-bold">' + id.label + '</span></button>'
+        ).join('');
+        grid.querySelectorAll('.id-choice').forEach(btn => {
+          btn.addEventListener('click', () => {
+            draftIdentity = btn.dataset.id;
+            grid.querySelectorAll('.id-choice').forEach(b => {
+              b.className = 'id-choice p-2 rounded-xl border flex flex-col items-center gap-1 ' +
+                (b.dataset.id === draftIdentity ? 'border-amber-300 bg-red-900/60' : 'border-zinc-700 bg-zinc-900');
+            });
+          });
         });
-        showView('view-lobby');
-        broadcastState('click');
+        document.getElementById('modal-profile').classList.remove('hidden');
+      };
+      document.getElementById('btn-open-profile').addEventListener('click', openProfile);
+      document.getElementById('btn-close-profile').addEventListener('click', () => document.getElementById('modal-profile').classList.add('hidden'));
+      document.getElementById('btn-save-profile').addEventListener('click', () => {
+        const name = (document.getElementById('input-profile-name').value || '').trim().slice(0, 12);
+        if (!name) {
+          showToast('プレイヤー名を入力してください', 'danger');
+          document.getElementById('input-profile-name').focus();
+          return;
+        }
+        myProfile = { name, identityId: draftIdentity };
+        localStorage.setItem('snst_name', name);
+        localStorage.setItem('snst_icon', draftIdentity);
+        const topInput = document.getElementById('input-top-name');
+        if (topInput) topInput.value = name;
+        document.getElementById('modal-profile').classList.add('hidden');
+        if (currentRoomCode) sendToHost({ type: 'UPDATE_PROFILE', name, identityId: draftIdentity });
+        renderAll();
       });
 
-      // URLハッシュ（#room=コード）の自動入力
-      if (location.hash.startsWith('#room=')) {
-        const code = location.hash.replace('#room=', '').trim().toUpperCase();
-        if (code) {
-          document.getElementById('input-room-code').value = code;
-          showToast(`招待ルーム「${code}」が入力されました。「参加する」を押してください。`, 'info');
-        }
+      // 遊び方モーダル
+      document.getElementById('btn-open-howto').addEventListener('click', () => document.getElementById('modal-howto').classList.remove('hidden'));
+      document.getElementById('btn-close-howto').addEventListener('click', () => document.getElementById('modal-howto').classList.add('hidden'));
+
+      // URLハッシュからルームコード自動入力
+      const hashMatch = location.hash.match(/room=([A-Za-z0-9]+)/);
+      if (hashMatch) {
+        document.getElementById('input-room-code').value = hashMatch[1].toUpperCase();
       }
+      renderAll();
     });
   </script>
 </body>
