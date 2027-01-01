@@ -383,6 +383,8 @@
       <div id="phase-table" class="hidden flex-col gap-3">
         <div class="table-surface rounded-2xl p-3 sm:p-5 flex flex-col gap-3">
           <div id="table-event-banner" class="text-center text-xs sm:text-sm font-bold text-amber-100 bg-black/50 border border-amber-400/30 rounded-xl px-3 py-1.5"></div>
+          <!-- 自分専用のレンゲチェック結果（残しておくバナー） -->
+          <div id="private-renge-banner" class="hidden text-center text-xs sm:text-sm font-black text-emerald-200 bg-emerald-950/90 border border-emerald-400/60 rounded-xl px-3 py-2 shadow-md"></div>
           <div id="table-bowls-grid" class="grid grid-cols-5 items-end gap-1.5 sm:gap-3 min-h-[120px] sm:min-h-[140px]"></div>
         </div>
       </div>
@@ -610,7 +612,6 @@
       { id: 'large',  label: '大盛', mult: 1.35, desc: '塩分 +35% / 大どんぶり' }
     ];
 
-    // スキル定義
     // スキル定義（食べずにスキップする「レンゲ交換」は廃止）
     const SKILL_DEFS = {
       sensor: { id: 'sensor', name: '味見センサー',   desc: '1杯の塩分・濃さを自分だけ可視化', targetCount: 1 },
@@ -881,6 +882,8 @@
     let activeSkillMode = null; // { skillIndex, skillId, selectedBowlIds: [] }
     // 自分だけが知っている調査情報（味見センサー）
     let myRevealedBowls = {}; // bowlId -> { salt, flavorLabel, menuName }
+    // 自分専用のレンゲチェック結果（食卓バナーに残す用）
+    let myRengeMessage = '';
 
     function createEmptyState() {
       return {
@@ -909,7 +912,7 @@
       return out;
     }
 
-    function showToast(msg, type = 'info') {
+    function showToast(msg, type = 'info', duration = 2800) {
       const container = document.getElementById('toast-container');
       const el = document.createElement('div');
       const colors = {
@@ -924,7 +927,7 @@
         el.style.opacity = '0';
         el.style.transition = 'opacity 0.25s';
         setTimeout(() => el.remove(), 260);
-      }, 2800);
+      }, duration);
     }
 
     function setConnectionStatus(status, text) {
@@ -1160,86 +1163,6 @@
 
       peer.on('open', id => {
         myId = id;
-        setConnectionStatus('online', 'ホスト接続中');
-        location.hash = 'room=' + code;
-
-        gameState = createEmptyState();
-        gameState.players.push({
-          id: myId,
-          name: myProfile.name,
-          identityId: myProfile.identityId,
-          isBot: false,
-          isHost: true,
-          bp: INITIAL_BP,
-          alive: true,
-          skills: [],
-          ordered: false,
-          connected: true
-        });
-        addLog(`ルーム ${code} を作成しました`);
-        showView('view-lobby');
-        renderAll();
-      });
-
-      peer.on('connection', conn => {
-        conn.on('open', () => {
-          if (gameState.players.length >= MAX_PLAYERS) {
-            conn.send({ type: 'ERROR', message: '満室のため参加できません（最大4人）' });
-            setTimeout(() => conn.close(), 200);
-            return;
-          }
-          if (gameState.phase !== 'lobby') {
-            conn.send({ type: 'ERROR', message: 'すでに対戦中のため参加できません' });
-            setTimeout(() => conn.close(), 200);
-            return;
-          }
-          clientConns[conn.peer] = conn;
-        });
-
-        conn.on('data', data => handleHostReceive(conn.peer, data));
-
-        conn.on('close', () => {
-          delete clientConns[conn.peer];
-          const p = getPlayer(conn.peer);
-          if (p) {
-            if (gameState.phase === 'lobby') {
-              gameState.players = gameState.players.filter(x => x.id !== conn.peer);
-              addLog(`${p.name} が退室しました`);
-            } else {
-              p.connected = false;
-              addLog(`${p.name} の接続が切れました`);
-            }
-            broadcastState();
-          }
-        });
-      });
-
-      peer.on('error', err => {
-        console.error('Peer error:', err);
-        setConnectionStatus('offline', '接続エラー');
-        showTitleError('通信エラーが発生しました。時間を置いて再試行してください。');
-      });
-    }
-
-    function joinRoom(rawCode) {
-      Sound.unlock();
-      Sound.playSE('click');
-      const code = (rawCode || '').trim().toUpperCase();
-      if (!code || code.length < 4) {
-        showTitleError('正しいルームコードを入力してください');
-        return;
-      }
-
-      cleanupPeer();
-      document.getElementById('title-error').classList.add('hidden');
-      setConnectionStatus('connecting', '入室中...');
-      currentRoomCode = code;
-      isHost = false;
-
-      peer = new Peer();
-
-      peer.on('open', id => {
-        myId = id;
         const conn = peer.connect(PEER_PREFIX + code, { reliable: true });
         hostConn = conn;
 
@@ -1324,7 +1247,10 @@
         gameState = data.state;
         if (prevPhase !== gameState.phase) {
           activeSkillMode = null;
-          if (gameState.phase === 'order') myRevealedBowls = {};
+          if (gameState.phase === 'order') {
+            myRevealedBowls = {};
+            myRengeMessage = '';
+          }
         }
         if (data.soundEvent) Sound.playSE(data.soundEvent);
         if (gameState.phase === 'lobby') showView('view-lobby');
@@ -1335,10 +1261,12 @@
       if (data.type === 'PRIVATE_INFO') {
         if (data.kind === 'sensor') {
           myRevealedBowls[data.bowlId] = data.info;
-          showToast(`味見結果：${data.info.menuName}（${data.info.flavorLabel} / 塩分 ${data.info.salt}）`, 'success');
+          showToast(`味見結果：${data.info.menuName}（${data.info.flavorLabel} / 塩分 ${data.info.salt}）`, 'success', 4500);
           renderTablePhase();
         } else if (data.kind === 'renge') {
-          showToast(data.message, 'info');
+          myRengeMessage = data.message;
+          showToast(data.message, 'info', 5000);
+          renderTablePhase();
         }
       }
     }
@@ -1453,6 +1381,7 @@
         p.ordered = false;
       });
       myRevealedBowls = {};
+      myRengeMessage = '';
       startOrderPhase();
     }
 
@@ -1460,6 +1389,8 @@
       gameState.phase = 'order';
       pendingOrders = {};
       gameState.bowls = [];
+      myRevealedBowls = {};
+      myRengeMessage = '';
       gameState.players.forEach(p => {
         p.ordered = false;
         // 各ラウンド開始時にCPUの注文を自動予約
@@ -1701,7 +1632,7 @@
         const info = { menuName: b.menuName, flavorLabel: b.flavorLabel, salt: b.salt };
         if (playerId === myId) {
           myRevealedBowls[b.id] = info;
-          showToast(`味見結果：${info.menuName}（${info.flavorLabel} / 塩分 ${info.salt}）`, 'success');
+          showToast(`味見結果：${info.menuName}（${info.flavorLabel} / 塩分 ${info.salt}）`, 'success', 4500);
         } else if (clientConns[playerId]?.open) {
           clientConns[playerId].send({ type: 'PRIVATE_INFO', kind: 'sensor', bowlId: b.id, info });
         }
@@ -1719,10 +1650,11 @@
         const idx1 = gameState.bowls.findIndex(x => x.id === b1.id) + 1;
         const idx2 = gameState.bowls.findIndex(x => x.id === b2.id) + 1;
         const msg = b1.salt === b2.salt
-          ? `れんげチェック：${idx1}番と${idx2}番は同じ塩分です`
-          : `れんげチェック：${b1.salt > b2.salt ? idx1 : idx2}番の方が塩分が高い！`;
+          ? `れんげチェック結果：${idx1}番と${idx2}番は同じ塩分です`
+          : `れんげチェック結果：${b1.salt > b2.salt ? idx1 : idx2}番の方が塩分が高い！`;
         if (playerId === myId) {
-          showToast(msg, 'info');
+          myRengeMessage = msg;
+          showToast(msg, 'info', 5000);
         } else if (clientConns[playerId]?.open) {
           clientConns[playerId].send({ type: 'PRIVATE_INFO', kind: 'renge', message: msg });
         }
@@ -2093,12 +2025,22 @@
 
     function renderTablePhase() {
       const banner = document.getElementById('table-event-banner');
+      const rengeBanner = document.getElementById('private-renge-banner');
       const grid = document.getElementById('table-bowls-grid');
       const cancelBtn = document.getElementById('btn-cancel-skill');
       if (!grid) return;
 
       const isMyTurn = gameState.phase === 'table' && gameState.turnPlayerId === myId;
       if (cancelBtn) cancelBtn.classList.toggle('hidden', !activeSkillMode);
+
+      if (rengeBanner) {
+        if (myRengeMessage) {
+          rengeBanner.textContent = `【あなただけ表示】${myRengeMessage}`;
+          rengeBanner.classList.remove('hidden');
+        } else {
+          rengeBanner.classList.add('hidden');
+        }
+      }
 
       if (banner) {
         if (activeSkillMode) {
@@ -2200,7 +2142,12 @@
 
       if (activeSkillMode) {
         const def = SKILL_DEFS[activeSkillMode.skillId];
-        if (activeSkillMode.selectedBowlIds.includes(bowlId)) return;
+        if (activeSkillMode.selectedBowlIds.includes(bowlId)) {
+          // すでに選択中のどんぶりを再タップした場合は選択解除
+          activeSkillMode.selectedBowlIds = activeSkillMode.selectedBowlIds.filter(id => id !== bowlId);
+          renderTablePhase();
+          return;
+        }
         activeSkillMode.selectedBowlIds.push(bowlId);
         if (activeSkillMode.selectedBowlIds.length >= def.targetCount) {
           sendToHost({
