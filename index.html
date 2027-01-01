@@ -795,12 +795,16 @@
           menuName: b.menuName, pickedBy: b.pickedBy, eaten: b.eaten
         };
       });
+      // ホスト自身は完全な gameState（salt / flavorLabel を保持）を使う
+      if (seKind) Sound.play(seKind);
+      renderAll();
+
+      // ゲストには秘匿情報（salt / flavorLabel）を除いた状態を送信
       const payload = {
         type: 'STATE',
         se: seKind || null,
         state: Object.assign({}, gameState, { bowls: sanitizedBowls })
       };
-      handleClientReceive(payload);
       Object.values(clientConns).forEach(conn => {
         try { if (conn.open) conn.send(payload); } catch (e) {}
       });
