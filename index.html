@@ -136,6 +136,11 @@
             <input id="input-top-name" type="text" maxlength="12" placeholder="例：丸新タロウ" class="w-full px-3 py-2.5 rounded-xl bg-zinc-900 border border-zinc-700 text-sm text-white placeholder-zinc-500 focus:outline-none focus:border-amber-400" />
           </div>
 
+          <div class="flex flex-col gap-1 text-left">
+            <span class="text-xs font-black text-amber-200">アイコン選択</span>
+            <div id="top-identity-grid" class="grid grid-cols-4 sm:grid-cols-8 gap-1.5"></div>
+          </div>
+
           <button id="btn-create-room" type="button" class="w-full py-3.5 rounded-xl bg-red-600 hover:bg-red-500 active:scale-95 text-white font-black text-base shadow-lg border border-amber-300/40 transition">
             ルームを作成する
           </button>
@@ -280,7 +285,7 @@
 
       <!-- 3-D. 実食・結果発表フェーズ -->
       <div id="phase-reveal" class="hidden wood-panel rounded-2xl p-4 sm:p-6 flex flex-col items-center gap-4">
-        <div id="reveal-header-msg" class="text-lg sm:text-xl font-black text-amber-300 text-center animate-slurp">ずずず… 完食待ち…</div>
+        <div id="reveal-header-msg" class="text-lg sm:text-xl font-black text-amber-300 text-center animate-slurp">NOW MARUSINING...</div>
         <div id="reveal-cards-grid" class="w-full grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3"></div>
       </div>
 
@@ -427,7 +432,7 @@
       { id: 'renge', name: 'れんげチェック', desc: '2杯の塩分を比較', targets: 2, badge: '比' }
     ];
 
-    const BOT_NAMES = ['ゲンさん', 'タカシ', 'ヨウコ'];
+    const BOT_NAMES = ['丸新ノ助', 'マルシニスト', '麺スタグラマー', '都城ボット'];
 
     /* =========================================================================
        サウンドエンジン（Web Audio API 自作SE・BGM）
@@ -1021,6 +1026,7 @@
       gameState.phase = 'roulette';
       addLog('R' + gameState.round + '：厨房からランダム1杯が追加されました！');
       broadcastState('place');
+      startRouletteAnimation();
 
       setTimeout(() => {
         if (!isHost || gameState.phase !== 'roulette') return;
@@ -1134,8 +1140,14 @@
       pickedBowls.forEach(b => {
         const p = getPlayer(b.pickedBy);
         if (!p) return;
+        const flavorObj = FLAVOR_OPTIONS.find(x => x.id === b.flavorId) || FLAVOR_OPTIONS[1];
+        const sizeObj = SIZE_OPTIONS.find(x => x.id === b.sizeId) || SIZE_OPTIONS[1];
+        const flavorLabel = b.flavorLabel || flavorObj.label;
+        const sizeLabel = b.sizeLabel || sizeObj.label;
+        const saltVal = (typeof b.salt === 'number' && !Number.isNaN(b.salt)) ? b.salt : calcSalt(sizeObj.id, flavorObj.id);
+
         const bpBefore = p.bp;
-        const bpAfter = bpBefore + b.salt;
+        const bpAfter = bpBefore + saltVal;
         const busted = bpAfter > getMaxBp();
         p.bp = bpAfter;
         if (busted) p.alive = false;
@@ -1145,9 +1157,9 @@
           identityId: p.identityId,
           bowlIndex: b.index,
           menuName: b.menuName,
-          sizeLabel: b.sizeLabel,
-          flavorLabel: b.flavorLabel,
-          salt: b.salt,
+          sizeLabel: sizeLabel,
+          flavorLabel: flavorLabel,
+          salt: saltVal,
           bpBefore,
           bpAfter,
           busted
@@ -1216,7 +1228,7 @@
         const prevPhase = gameState.phase;
         gameState = data.state;
         if (data.se) Sound.play(data.se);
-        if (prevPhase !== gameState.phase && gameState.phase === 'roulette') {
+        if (!isHost && prevPhase !== gameState.phase && gameState.phase === 'roulette') {
           startRouletteAnimation();
         }
         renderAll();
@@ -1230,6 +1242,19 @@
       // ヘッダープロフィール
       document.getElementById('header-id-icon').innerHTML = renderIdentitySvg(myProfile.identityId, 16);
       document.getElementById('header-player-name').textContent = myProfile.name || '名前未設定';
+
+      // トップ画面のアイコン選択状態の同期
+      const topIconGrid = document.getElementById('top-identity-grid');
+      if (topIconGrid) {
+        topIconGrid.innerHTML = IDENTITIES.map(id => {
+          const active = id.id === myProfile.identityId;
+          return '<button type="button" onclick="selectTopIdentity(\'' + id.id + '\')" class="p-2 rounded-xl border flex flex-col items-center justify-center gap-0.5 transition ' +
+            (active ? 'border-amber-300 bg-red-900/70 ring-1 ring-amber-300 scale-105' : 'border-zinc-700 bg-zinc-900 hover:border-amber-400/60') + '" title="' + escapeHtml(id.label) + '">' +
+            renderIdentitySvg(id.id, 22) +
+            '<span class="text-[9px] font-bold text-zinc-200 leading-none">' + escapeHtml(id.label) + '</span>' +
+            '</button>';
+        }).join('');
+      }
 
       // ビュー切替
       const inRoom = Boolean(currentRoomCode);
@@ -1383,6 +1408,14 @@
 
     function selectOrderSize(id) { Sound.play('click'); orderDraft.sizeId = id; renderOrderPhase(); }
     function selectOrderFlavor(id) { Sound.play('click'); orderDraft.flavorId = id; renderOrderPhase(); }
+
+    function selectTopIdentity(id) {
+      Sound.unlock();
+      Sound.play('click');
+      myProfile.identityId = id;
+      localStorage.setItem('snst_icon', id);
+      renderAll();
+    }
 
     function startRouletteAnimation() {
       if (rouletteTimer) clearInterval(rouletteTimer);
@@ -1545,14 +1578,14 @@
       const curMaxBp = getMaxBp();
 
       if (gameState.revealIndex < 0) {
-        msgEl.textContent = 'ずずず… 完食待ち…';
+        msgEl.textContent = 'NOW MARUSINING...';
         msgEl.classList.add('animate-slurp');
         grid.innerHTML = '';
         return;
       }
 
       msgEl.classList.remove('animate-slurp');
-      msgEl.textContent = 'ドン！！実食結果発表！！';
+      msgEl.textContent = 'MARUSINISHED!!';
 
       grid.innerHTML = gameState.revealResults.map((r, idx) => {
         const shown = idx <= gameState.revealIndex;
@@ -1568,11 +1601,11 @@
           '<div class="flex items-center gap-1.5">' +
             renderIdentitySvg(r.identityId, 16) +
             '<span class="text-xs font-black text-white truncate">' + escapeHtml(r.playerName) + '</span>' +
-            '<span class="text-[10px] text-zinc-400 ml-auto">#' + (r.bowlIndex + 1) + ' ' + r.sizeLabel + '</span>' +
+            '<span class="text-[10px] text-zinc-400 ml-auto">#' + (r.bowlIndex + 1) + ' ' + escapeHtml(r.sizeLabel || '中盛') + '</span>' +
           '</div>' +
           '<div class="flex items-baseline justify-between gap-2 bg-black/45 rounded-lg px-2.5 py-2">' +
-            '<div><div class="text-[9px] text-zinc-400 font-bold">味の濃さ</div><div class="text-2xl sm:text-3xl font-black text-amber-300 leading-none">' + r.flavorLabel + '</div></div>' +
-            '<div class="text-right"><div class="text-[9px] text-zinc-400 font-bold">塩分</div><div class="text-2xl sm:text-3xl font-mono font-black text-red-400 leading-none">+' + r.salt + '</div></div>' +
+            '<div><div class="text-[9px] text-zinc-400 font-bold">味の濃さ</div><div class="text-2xl sm:text-3xl font-black text-amber-300 leading-none">' + escapeHtml(r.flavorLabel || '普通') + '</div></div>' +
+            '<div class="text-right"><div class="text-[9px] text-zinc-400 font-bold">塩分</div><div class="text-2xl sm:text-3xl font-mono font-black text-red-400 leading-none">+' + (r.salt != null ? r.salt : 0) + '</div></div>' +
           '</div>' +
           '<div class="text-xs font-mono font-bold text-zinc-200 flex justify-between">' +
             '<span>BP ' + r.bpBefore + ' → ' + r.bpAfter + '</span>' +
